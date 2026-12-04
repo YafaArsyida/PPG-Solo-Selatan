@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Administrasi\Desa;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Edit extends Component
 {
+    use AuthorizesDataScope;
+
     public $ms_desa_id;
     public $nama_desa;
     public $nama_masjid;
@@ -21,6 +24,8 @@ class Edit extends Component
 
     public function loadDataDesa($id)
     {
+        $this->ensureDesaAccessible($id);
+
         $desa = Desa::find($id);
 
         if (!$desa) {
@@ -64,6 +69,8 @@ class Edit extends Component
     public function update()
     {
         $validated = $this->validate();
+
+        $this->ensureDesaAccessible($this->ms_desa_id);
 
         DB::beginTransaction();
         try {

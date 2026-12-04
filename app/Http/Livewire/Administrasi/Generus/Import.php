@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Imports\ImportGenerus;
 use App\Models\Generus;
 use App\Models\Kelompok;
@@ -11,6 +12,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Import extends Component
 {
+    use AuthorizesDataScope;
     use WithFileUploads;
 
     public $selectedDesa = null;
@@ -27,6 +29,8 @@ class Import extends Component
 
     public function updateParameters($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
 
         $this->reset([
@@ -41,7 +45,10 @@ class Import extends Component
     protected function loadKelompok()
     {
         if ($this->selectedDesa) {
-            $this->select_kelompok = Kelompok::where('ms_desa_id', $this->selectedDesa)
+            $this->ensureDesaAccessible($this->selectedDesa);
+
+            $this->select_kelompok = Kelompok::accessibleBy(auth()->user())
+                ->where('ms_desa_id', $this->selectedDesa)
                 ->orderBy('nama_kelompok')
                 ->get();
         } else {
@@ -96,6 +103,8 @@ class Import extends Component
     public function importGenerus()
     {
         $this->validate();
+
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         foreach ($this->newGenerusList as $row) {
 

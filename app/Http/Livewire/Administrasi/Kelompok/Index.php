@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Administrasi\Kelompok;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use App\Models\Kelompok;
 use Livewire\Component;
 
 class Index extends Component
 {
+    use AuthorizesDataScope;
+
     public $search = '';
     public $namaDesa = '';
     public $selectedDesa = null;
@@ -26,12 +29,21 @@ class Index extends Component
 
     public function setDesa($ms_desa_id)
     {
+        $this->ensureDesaAccessible($ms_desa_id);
+
         $this->selectedDesa = $ms_desa_id;
+    }
+
+    public function updatedSelectedDesa()
+    {
+        $this->ensureDesaAccessible($this->selectedDesa);
     }
 
     public function render()
     {
-        $query = Kelompok::with('ms_desa')->orderBy('nama_kelompok');
+        $query = Kelompok::accessibleBy(auth()->user())
+            ->with('ms_desa')
+            ->orderBy('nama_kelompok');
 
         if ($this->selectedDesa) {
             $query->where('ms_desa_id', $this->selectedDesa);
@@ -44,7 +56,9 @@ class Index extends Component
         $allKelompok = $query->get();
 
         // ini untuk tab (kategori = desa)
-        $desa = Desa::orderBy('nama_desa')->get();
+        $desa = Desa::accessibleBy(auth()->user())
+            ->orderBy('nama_desa')
+            ->get();
 
         return view('livewire.administrasi.kelompok.index', [
             'allKelompok' => $allKelompok,

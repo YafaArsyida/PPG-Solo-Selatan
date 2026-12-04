@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kelompok;
 use Livewire\Component;
 
 class TotalKelompok extends Component
 {
+    use AuthorizesDataScope;
+
     public $selectedDesa = null;
     public $totalKelompok = 0;
 
@@ -22,6 +25,8 @@ class TotalKelompok extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->loadData();
     }
@@ -33,6 +38,8 @@ class TotalKelompok extends Component
             $this->totalKelompok = 0;
             return;
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         $query = Kelompok::query()
             ->where('ms_desa_id', $this->selectedDesa);

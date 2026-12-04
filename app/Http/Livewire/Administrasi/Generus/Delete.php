@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Delete extends Component
 {
+    use AuthorizesDataScope;
+
     public $generusId;
 
     protected $listeners = ['GenerusDelete'];
@@ -17,6 +20,8 @@ class Delete extends Component
      */
     public function GenerusDelete($generusId)
     {
+        $this->ensureGenerusAccessible($generusId);
+
         $this->generusId = $generusId;
     }
 
@@ -26,6 +31,8 @@ class Delete extends Component
     public function deleteGenerus()
     {
         if (!$this->generusId) return;
+
+        $this->ensureGenerusAccessible($this->generusId);
 
         DB::beginTransaction();
 

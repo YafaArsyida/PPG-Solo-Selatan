@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\PresensiKegiatanGenerus;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -9,6 +10,7 @@ use Livewire\WithPagination;
 
 class RankingKehadiranGenerus extends Component
 {
+    use AuthorizesDataScope;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -22,6 +24,8 @@ class RankingKehadiranGenerus extends Component
 
     public function setDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->resetPage();
     }
@@ -58,6 +62,8 @@ class RankingKehadiranGenerus extends Component
         if (!$this->selectedDesa) {
             return $query->whereRaw('1 = 0');
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         // Filter desa
         $query->whereHas('ms_generus.ms_kelompok', function ($q) {

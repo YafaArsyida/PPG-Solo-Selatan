@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use Carbon\Carbon;
 use Livewire\Component;
@@ -9,6 +10,7 @@ use Livewire\WithPagination;
 
 class ListGenerusJenjang extends Component
 {
+    use AuthorizesDataScope;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -23,6 +25,8 @@ class ListGenerusJenjang extends Component
 
     public function setDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->resetPage();
     }
@@ -43,6 +47,8 @@ class ListGenerusJenjang extends Component
         if (!$this->selectedDesa) {
             return Generus::query()->whereRaw('1 = 0');
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         $query = Generus::with('ms_kelompok.ms_desa')
             ->whereHas('ms_kelompok', function ($q) {

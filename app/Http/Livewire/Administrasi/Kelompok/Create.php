@@ -2,15 +2,16 @@
 
 namespace App\Http\Livewire\Administrasi\Kelompok;
 
-use App\Models\AksesPengguna;
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use App\Models\Kelompok;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $ms_desa_id;
     public $nama_kelompok;
     public $nama_masjid;
@@ -59,9 +60,16 @@ class Create extends Component
         $this->validateOnly($fields);
     }
 
+    public function updatedMsDesaId()
+    {
+        $this->ensureDesaAccessible($this->ms_desa_id);
+    }
+
     public function save()
     {
         $validatedData = $this->validate();
+
+        $this->ensureDesaAccessible($this->ms_desa_id);
 
         DB::beginTransaction();
 
@@ -118,26 +126,10 @@ class Create extends Component
 
     public function render()
     {
-        $user = Auth::user();
-
-        // SUPERADMIN -> semua desa
-        if ($user->peran === 'SUPERADMIN') {
-            $listDesa = Desa::orderBy('nama_desa')->get();
-        } else {
-
-            // USER BIASA -> hanya desa yg memiliki akses
-            $listDesa = Desa::whereIn(
-                'ms_desa_id',
-
-                AksesPengguna::where('ms_pengguna_id', $user->ms_pengguna_id)
-                    ->where('scope_type', 'desa')
-                    ->pluck('scope_id')
-
-            )->orderBy('nama_desa')->get();
-        }
-
-        return view('livewire.administrasi.kelompok.create',[
-            'listDesa' => $listDesa
+        return view('livewire.administrasi.kelompok.create', [
+            'listDesa' => Desa::accessibleBy(auth()->user())
+                ->orderBy('nama_desa')
+                ->get()
         ]);
     }
 }

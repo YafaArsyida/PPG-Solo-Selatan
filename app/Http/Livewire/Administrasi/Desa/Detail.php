@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Administrasi\Desa;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use Livewire\Component;
 
 class Detail extends Component
 {
+    use AuthorizesDataScope;
+
     public $desa;
 
     protected $listeners = [
@@ -15,6 +18,8 @@ class Detail extends Component
 
     public function detailDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->desa = Desa::withCount('ms_kelompok')->find($desaId);
 
         if (!$this->desa) {

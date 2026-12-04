@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\Kelompok;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\Kelompok;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,8 @@ use Livewire\Component;
 
 class Delete extends Component
 {
+    use AuthorizesDataScope;
+
     public $kelompokId;
 
     protected $listeners = ['KelompokDelete'];
@@ -18,6 +21,8 @@ class Delete extends Component
      */
     public function KelompokDelete($kelompokId)
     {
+        $this->ensureKelompokAccessible($kelompokId);
+
         $this->kelompokId = $kelompokId;
     }
 
@@ -27,6 +32,8 @@ class Delete extends Component
     public function deleteKelompok()
     {
         if (!$this->kelompokId) return;
+
+        $this->ensureKelompokAccessible($this->kelompokId);
 
         // Cek relasi: misal jika ada anggota, generus, dll (opsional)
         $kelompok = Kelompok::find($this->kelompokId);

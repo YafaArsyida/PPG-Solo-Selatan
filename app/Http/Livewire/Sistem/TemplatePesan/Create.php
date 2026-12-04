@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Sistem\TemplatePesan;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\TemplatePesanGenerus;
 use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $template_pesan_generus_id;
 
     public $ms_desa_id;
@@ -36,6 +39,8 @@ class Create extends Component
 
     public function setParameterDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->ms_desa_id = $desaId;
 
         $this->loadTemplate();
@@ -47,6 +52,8 @@ class Create extends Component
             $this->resetForm();
             return;
         }
+
+        $this->ensureDesaAccessible($this->ms_desa_id);
 
         $template = TemplatePesanGenerus::where(
             'ms_desa_id',
@@ -72,6 +79,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->ensureDesaAccessible($this->ms_desa_id);
+
         $this->validate();
 
         if ($this->isEdit) {

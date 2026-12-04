@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\Kelompok;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,8 @@ use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $ms_kelompok_id;
     public $nama_generus;
     public $nomor_telepon;
@@ -30,6 +33,8 @@ class Create extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
     }
 
@@ -66,6 +71,8 @@ class Create extends Component
     public function save()
     {
         $validated = $this->validate();
+
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         DB::beginTransaction();
         try {
@@ -116,7 +123,10 @@ class Create extends Component
 
     public function render()
     {
-        $kelompokQuery = Kelompok::orderBy('nama_kelompok');
+        $this->ensureDesaAccessible($this->selectedDesa);
+
+        $kelompokQuery = Kelompok::accessibleBy(auth()->user())
+            ->orderBy('nama_kelompok');
 
         if ($this->selectedDesa) {
             $kelompokQuery->where('ms_desa_id', $this->selectedDesa);

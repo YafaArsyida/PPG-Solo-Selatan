@@ -16,7 +16,7 @@ class Index extends Component
 
     public function render()
     {
-        $data = Desa::query();
+        $data = Desa::accessibleBy(auth()->user());
         // filter pencarian
         if ($this->search) {
             $data->where('nama_desa', 'like', '%' . $this->search . '%');

@@ -16,6 +16,8 @@ class ResetPassword extends Component
     // Menampilkan modal reset password
     public function resetPassword($ms_pengguna_id)
     {
+        $this->authorizeTargetUser($ms_pengguna_id);
+
         $this->ms_pengguna_id = $ms_pengguna_id;
         $this->newPassword = null; // Reset password baru ke default
     }
@@ -23,6 +25,8 @@ class ResetPassword extends Component
     // Proses reset password
     public function resetPass()
     {
+        $this->authorizeTargetUser($this->ms_pengguna_id);
+
         $user = User::findOrFail($this->ms_pengguna_id);
 
         // Buat password default baru
@@ -38,6 +42,18 @@ class ResetPassword extends Component
         // Reset properti
         $this->ms_pengguna_id = null;
         $this->newPassword = null;
+    }
+
+    private function authorizeTargetUser($id): void
+    {
+        $actor = auth()->user();
+
+        abort_unless($actor, 403);
+
+        abort_unless(
+            $actor->isSuperAdmin() || (int) $id === (int) $actor->ms_pengguna_id,
+            403
+        );
     }
 
     public function render()

@@ -2,15 +2,18 @@
 
 namespace App\Http\Livewire\Sistem\Pengguna;
 
-use App\Models\Desa;
-use App\Models\Kelompok;
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $nama, $email, $password, $peran;
     public $telepon;
     public $scope_type;
@@ -29,7 +32,9 @@ class Create extends Component
         $this->resetInput();
 
         // kalau ada data select (misal desa), reload di sini
-        $this->select_desa = Desa::orderBy('nama_desa')->get();
+        $this->select_desa = $this->accessibleDesaQuery()
+            ->orderBy('nama_desa')
+            ->get();
 
         // optional: set default
         $this->scope_type = null;
@@ -42,7 +47,7 @@ class Create extends Component
             'telepon' => 'nullable|string|max:20',
             'email' => 'required|unique:ms_pengguna,email',
             'password' => 'required|string|min:6',
-            'peran' => 'required|string|max:50',
+            'peran' => ['required', 'string', 'max:50', Rule::in(['SUPERADMIN', 'ADMIN', 'USER'])],
             'scope_type' => 'required|in:daerah,desa,kelompok',
 
             // 'scope_id' => 'required_if:scope_type,desa,kelompok|array|min:1',
@@ -92,12 +97,20 @@ class Create extends Component
     {
         if (!$this->selected_desa_id) return collect();
 
-        return Kelompok::where('ms_desa_id', $this->selected_desa_id)->get();
+        $this->ensureDesaAccessible($this->selected_desa_id);
+
+        return $this->accessibleKelompokQuery()
+            ->where('ms_desa_id', $this->selected_desa_id)
+            ->get();
     }
 
     public function save()
     {
+        $this->authorizeUserManagement();
+
         $validatedData = $this->validate();
+
+        $this->ensureCanAssignRole($validatedData['peran']);
         $validatedData['password'] = Hash::make($validatedData['password']);
 
         DB::beginTransaction();
@@ -136,7 +149,27 @@ class Create extends Component
             $this->resetInput();
         } catch (\Exception $e) {
             DB::rollBack();
-            dd($e->getMessage());
+
+            Log::error('Gagal menambah pengguna', [
+                'actor_id' => auth()->id(),
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => 'Gagal menyimpan pengguna. Silakan coba lagi.'
+            ]);
+        }
+    }
+
+    private function authorizeUserManagement(): void
+    {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+    }
+
+    private function ensureCanAssignRole(string $peran): void
+    {
+        if ($peran === 'SUPERADMIN') {
+            abort_unless(auth()->user()?->isSuperAdmin(), 403);
         }
     }
 

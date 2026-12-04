@@ -2,15 +2,19 @@
 
 namespace App\Http\Livewire\Sistem\Pengguna;
 
-use App\Models\Desa;
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kelompok;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class Edit extends Component
 {
+    use AuthorizesDataScope;
+
     public $ms_pengguna_id;
     public $nama, $telepon, $email, $peran, $password;
 
@@ -26,6 +30,8 @@ class Edit extends Component
 
     public function initEdit($id)
     {
+        $this->authorizeTargetUser($id);
+
         $this->resetInput();
 
         $user = User::with('ms_akses_pengguna')->findOrFail($id);
@@ -38,7 +44,9 @@ class Edit extends Component
         $this->peran = $user->peran;
 
         // load desa
-        $this->select_desa = Desa::orderBy('nama_desa')->get();
+        $this->select_desa = $this->accessibleDesaQuery()
+            ->orderBy('nama_desa')
+            ->get();
 
         // 🔥 mapping akses
         $akses = $user->ms_akses_pengguna;
@@ -69,7 +77,7 @@ class Edit extends Component
             // 🔥 edit: password tidak wajib
             'password' => 'nullable|string|min:6',
 
-            'peran' => 'required|string|max:50',
+            'peran' => ['required', 'string', 'max:50', Rule::in(['SUPERADMIN', 'ADMIN', 'USER'])],
 
             'scope_type' => 'required|in:daerah,desa,kelompok',
 
@@ -118,12 +126,31 @@ class Edit extends Component
     {
         if (!$this->selected_desa_id) return collect();
 
-        return Kelompok::where('ms_desa_id', $this->selected_desa_id)->get();
+        $this->ensureDesaAccessible($this->selected_desa_id);
+
+        return $this->accessibleKelompokQuery()
+            ->where('ms_desa_id', $this->selected_desa_id)
+            ->get();
     }
 
     public function updatePengguna()
     {
+        $this->authorizeTargetUser($this->ms_pengguna_id);
+
+        $actor = auth()->user();
+        $isSuperAdmin = $actor->isSuperAdmin();
+
+        if (! $isSuperAdmin) {
+            $current = User::with('ms_akses_pengguna')->findOrFail($actor->ms_pengguna_id);
+
+            $this->peran = $current->peran;
+            $this->scope_type = $current->ms_akses_pengguna->first()->scope_type ?? 'daerah';
+            $this->scope_id = $current->ms_akses_pengguna->pluck('scope_id')->toArray();
+        }
+
         $validatedData = $this->validate();
+
+        $this->ensureCanAssignRole($validatedData['peran']);
 
         DB::beginTransaction();
 
@@ -146,31 +173,33 @@ class Edit extends Component
                 ]);
             }
 
-            // 🔥 hapus akses lama
-            DB::table('ms_akses_pengguna')
-                ->where('ms_pengguna_id', $this->ms_pengguna_id)
-                ->delete();
+            if ($isSuperAdmin) {
+                // 🔥 hapus akses lama
+                DB::table('ms_akses_pengguna')
+                    ->where('ms_pengguna_id', $this->ms_pengguna_id)
+                    ->delete();
 
-            // 🔥 insert ulang akses baru
-            if ($this->scope_type == 'daerah') {
+                // 🔥 insert ulang akses baru
+                if ($this->scope_type == 'daerah') {
 
-                DB::table('ms_akses_pengguna')->insert([
-                    'ms_pengguna_id' => $this->ms_pengguna_id,
-                    'scope_type' => 'daerah',
-                    'scope_id' => auth()->user()->ms_daerah_id ?? 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            } else {
-
-                foreach ($this->scope_id as $id) {
                     DB::table('ms_akses_pengguna')->insert([
                         'ms_pengguna_id' => $this->ms_pengguna_id,
-                        'scope_type' => $this->scope_type,
-                        'scope_id' => $id,
+                        'scope_type' => 'daerah',
+                        'scope_id' => auth()->user()->ms_daerah_id ?? 1,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+                } else {
+
+                    foreach ($this->scope_id as $id) {
+                        DB::table('ms_akses_pengguna')->insert([
+                            'ms_pengguna_id' => $this->ms_pengguna_id,
+                            'scope_type' => $this->scope_type,
+                            'scope_id' => $id,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
                 }
             }
 
@@ -182,7 +211,35 @@ class Edit extends Component
             $this->resetInput();
         } catch (\Exception $e) {
             DB::rollBack();
-            dd($e->getMessage());
+
+            Log::error('Gagal memperbarui pengguna', [
+                'actor_id' => auth()->id(),
+                'target_id' => $this->ms_pengguna_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => 'Gagal memperbarui pengguna. Silakan coba lagi.'
+            ]);
+        }
+    }
+
+    private function authorizeTargetUser($id): void
+    {
+        $actor = auth()->user();
+
+        abort_unless($actor, 403);
+
+        abort_unless(
+            $actor->isSuperAdmin() || (int) $id === (int) $actor->ms_pengguna_id,
+            403
+        );
+    }
+
+    private function ensureCanAssignRole(string $peran): void
+    {
+        if ($peran === 'SUPERADMIN') {
+            abort_unless(auth()->user()?->isSuperAdmin(), 403);
         }
     }
 

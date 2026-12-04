@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\KegiatanGenerus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Daerah;
 use App\Models\Desa;
 use App\Models\KegiatanGenerus;
@@ -11,6 +12,8 @@ use Livewire\Component;
 
 class Edit extends Component
 {
+    use AuthorizesDataScope;
+
     public $kegiatanId;
 
     public $ms_desa_id = null;
@@ -53,6 +56,8 @@ class Edit extends Component
      * ========================= */
     public function loadData($id)
     {
+        $this->ensureKegiatanManageable($id);
+
         $kegiatan = KegiatanGenerus::find($id);
 
         if (!$kegiatan) {
@@ -246,8 +251,15 @@ class Edit extends Component
 
     public function updatedMsKelompokId()
     {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         $this->resetLokasiCustom();
         $this->loadLokasiDefault();
+    }
+
+    public function updatedMsDesaId()
+    {
+        $this->ensureDesaAccessible($this->ms_desa_id);
     }
 
     
@@ -321,6 +333,11 @@ class Edit extends Component
     {
         $validated = $this->validate();
 
+        $this->ensureKegiatanManageable($this->kegiatanId);
+        $this->ensureKegiatanScopeAllowed($validated['scope']);
+        $this->ensureDesaAccessible($this->ms_desa_id);
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         if ($validated['scope'] === 'kelompok' && !$this->ms_kelompok_id) {
             $this->addError('ms_kelompok_id', 'Pilih kelompok terlebih dahulu.');
             return;
@@ -386,8 +403,11 @@ class Edit extends Component
 
     public function render()
     {
+        $this->ensureDesaAccessible($this->ms_desa_id);
+
         return view('livewire.administrasi.kegiatan-generus.edit',[
-            'listKelompok' => Kelompok::where('ms_desa_id', $this->ms_desa_id)
+            'listKelompok' => Kelompok::accessibleBy(auth()->user())
+                ->where('ms_desa_id', $this->ms_desa_id)
                 ->orderBy('nama_kelompok')
                 ->get()
         ]);

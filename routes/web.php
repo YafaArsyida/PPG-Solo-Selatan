@@ -55,32 +55,37 @@ Route::post('/login', [LoginController::class, 'authenticate'])
 Route::post('/logout', [LoginController::class, 'logOut'])
     ->name('logout');
 
-Route::get('/operasional/presensi-kegiatan-kartu/{token}',  [OperasionalKegiatanGenerus::class, 'kartu'])->name('operasional.presensi-kegiatan-kartu');
+Route::get('/operasional/presensi-kegiatan-kartu/{token}',  [OperasionalKegiatanGenerus::class, 'kartu'])
+    ->name('operasional.presensi-kegiatan-kartu')
+    ->middleware('throttle:presensi');
 
-Route::get('/operasional/presensi-kegiatan/{token}',  [OperasionalKegiatanGenerus::class, 'manual'])->name('operasional.presensi-kegiatan');
+Route::get('/operasional/presensi-kegiatan/{token}',  [OperasionalKegiatanGenerus::class, 'manual'])
+    ->name('operasional.presensi-kegiatan')
+    ->middleware('throttle:presensi');
 
 Route::get('/monitoring/kegiatan-generus',  [MonitoringGenerus::class, 'kegiatanGenerus'])->name('monitoring.kegiatan-generus');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 
-    // NOTULA
-    Route::get('/notula', [DashboardController::class, 'notula'])->name('notula');
+    Route::middleware(['peran:SUPERADMIN,ADMIN'])->group(function () {
+        // NOTULA
+        Route::get('/notula', [DashboardController::class, 'notula'])->name('notula');
 
+        /*
+        |--------------------------------------------------------------------------
+        | TEMAN PENGURUS
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/temanpengurus/dashboard', [Dashboard::class, 'index'])->name('temanpengurus.dashboard.index');
+        Route::get('/temanpengurus/administrasi/desa-kelompok', [TemanPengurusDesaKelompok::class, 'index'])->name('temanpengurus.administrasi.desa-kelompok');
+        Route::get('/temanpengurus/administrasi/pengurus', [Pengurus::class, 'index'])->name('temanpengurus.administrasi.pengurus');
+        Route::get('/temanpengurus/administrasi/kegiatan', [KegiatanPengurus::class, 'index'])->name('temanpengurus.administrasi.kegiatan-pengurus');
 
-    /*
-    |--------------------------------------------------------------------------
-    | TEMAN PENGURUS
-    |--------------------------------------------------------------------------
-    */
-    Route::get('/temanpengurus/dashboard', [Dashboard::class, 'index'])->name('temanpengurus.dashboard.index');
-    Route::get('/temanpengurus/administrasi/desa-kelompok', [TemanPengurusDesaKelompok::class, 'index'])->name('temanpengurus.administrasi.desa-kelompok');
-    Route::get('/temanpengurus/administrasi/pengurus', [Pengurus::class, 'index'])->name('temanpengurus.administrasi.pengurus');
-    Route::get('/temanpengurus/administrasi/kegiatan', [KegiatanPengurus::class, 'index'])->name('temanpengurus.administrasi.kegiatan-pengurus');
+        Route::get('/temanpengurus/operasional/kegiatan', [OperasionalKegiatanPengurus::class, 'index'])->name('temanpengurus.operasional.kegiatan-pengurus');
 
-    Route::get('/temanpengurus/operasional/kegiatan', [OperasionalKegiatanPengurus::class, 'index'])->name('temanpengurus.operasional.kegiatan-pengurus');
-
-    Route::get('/temanpengurus/operasional/presensi-kegiatan/{token}',  [OperasionalKegiatanPengurus::class, 'manual'])->name('temanpengurus.operasional.presensi-kegiatan');
+        Route::get('/temanpengurus/operasional/presensi-kegiatan/{token}',  [OperasionalKegiatanPengurus::class, 'manual'])->name('temanpengurus.operasional.presensi-kegiatan');
+    });
 
 
     // =========================
@@ -141,6 +146,12 @@ Route::middleware(['auth'])->group(function () {
 
     // sistem
     Route::get('/sistem/profil-pengguna',  [SistemController::class, 'profil_pengguna'])->name('sistem.profil-pengguna');
-    Route::get('/sistem/akses-pengguna',  [SistemController::class, 'akses_pengguna'])->name('sistem.akses-pengguna');
-    Route::get('/sistem/template-pesan',  [SistemController::class, 'template_pesan'])->name('sistem.template-pesan');
+
+    Route::middleware(['peran:SUPERADMIN'])->group(function () {
+        Route::get('/sistem/akses-pengguna',  [SistemController::class, 'akses_pengguna'])->name('sistem.akses-pengguna');
+    });
+
+    Route::middleware(['peran:SUPERADMIN,ADMIN'])->group(function () {
+        Route::get('/sistem/template-pesan',  [SistemController::class, 'template_pesan'])->name('sistem.template-pesan');
+    });
 });

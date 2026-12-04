@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\KegiatanGenerus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kegiatan;
 use App\Models\KegiatanGenerus;
 use App\Models\TemplatePesanGenerus;
@@ -10,6 +11,8 @@ use Livewire\Component;
 
 class Detail extends Component
 {
+    use AuthorizesDataScope;
+
     public $kegiatan;
 
     protected $listeners = [
@@ -18,6 +21,8 @@ class Detail extends Component
 
     public function KegiatanDetail($kegiatanId)
     {
+        $this->ensureKegiatanAccessible($kegiatanId);
+
         $this->kegiatan = KegiatanGenerus::with([
             'ms_desa',
             'ms_kelompok.ms_desa'
@@ -37,6 +42,8 @@ class Detail extends Component
 
     public function kegiatanPengumuman($kegiatanId)
     {
+        $this->ensureKegiatanAccessible($kegiatanId);
+
         $this->dispatchBrowserEvent('alertify-success', [
             'message' => 'Pengumuman sedang disiapkan...'
         ]);

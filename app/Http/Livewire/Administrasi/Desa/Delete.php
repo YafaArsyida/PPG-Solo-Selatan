@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Administrasi\Desa;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use App\Models\Kelompok;
 use Livewire\Component;
 
 class Delete extends Component
 {
+    use AuthorizesDataScope;
+
     public $desaId;
 
     protected $listeners = [
@@ -16,12 +19,16 @@ class Delete extends Component
 
     public function loadData($id)
     {
+        $this->ensureDesaAccessible($id);
+
         $this->desaId = $id;
     }
 
     public function deleteDesa()
     {
         if (!$this->desaId) return;
+
+        $this->ensureDesaAccessible($this->desaId);
 
         // Cek apakah desa dipakai kelompok
         $used = Kelompok::where('ms_desa_id', $this->desaId)->exists();

@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Administrasi\Kelompok;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kelompok;
 use Livewire\Component;
 
 class Detail extends Component
 {
+    use AuthorizesDataScope;
+
     public $kelompok;
 
     protected $listeners = [
@@ -15,6 +18,8 @@ class Detail extends Component
 
     public function KelompokDetail($kelompokId)
     {
+        $this->ensureKelompokAccessible($kelompokId);
+
         // Load data kelompok beserta nama desanya
         $this->kelompok = Kelompok::with('ms_desa')->find($kelompokId);
 

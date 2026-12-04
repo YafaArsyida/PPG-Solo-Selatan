@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\Kelompok;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,8 @@ use Livewire\Component;
 
 class Edit extends Component
 {
+    use AuthorizesDataScope;
+
     public $generusId;
     public $selectedDesa = null;
 
@@ -31,21 +34,28 @@ class Edit extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
 
         // reload kelompok sesuai desa
         $this->loadKelompok();
     }
-    
+
     public function loadKelompok()
     {
-        $this->listKelompok = Kelompok::where('ms_desa_id', $this->selectedDesa)
+        $this->ensureDesaAccessible($this->selectedDesa);
+
+        $this->listKelompok = Kelompok::accessibleBy(auth()->user())
+            ->where('ms_desa_id', $this->selectedDesa)
             ->orderBy('nama_kelompok')
             ->get();
     }
 
     public function GenerusEdit($id)
     {
+        $this->ensureGenerusAccessible($id);
+
         // $this->resetValidation();
         // $this->resetInput();
 
@@ -115,6 +125,9 @@ class Edit extends Component
     public function update()
     {
         $validated = $this->validate();
+
+        $this->ensureGenerusAccessible($this->generusId);
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         DB::beginTransaction();
 

@@ -41,4 +41,48 @@ class Kelompok extends Model
     {
         return $this->hasMany(KegiatanGenerus::class, 'ms_kelompok_id', 'ms_kelompok_id');
     }
+
+    /**
+     * Batasi daftar kelompok sesuai akses pengguna (daerah/desa/kelompok).
+     */
+    public function scopeAccessibleBy($query, ?User $user = null)
+    {
+        $user = $user ?: auth()->user();
+
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->isSuperAdmin()) {
+            return $query;
+        }
+
+        $akses = $user->ms_akses_pengguna;
+
+        if ($akses->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($akses->contains('scope_type', 'daerah')) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($akses) {
+            $hasCondition = false;
+
+            foreach ($akses as $a) {
+                if ($a->scope_type === 'desa') {
+                    $q->orWhere('ms_desa_id', $a->scope_id);
+                    $hasCondition = true;
+                } elseif ($a->scope_type === 'kelompok') {
+                    $q->orWhere('ms_kelompok_id', $a->scope_id);
+                    $hasCondition = true;
+                }
+            }
+
+            if (! $hasCondition) {
+                $q->whereRaw('1 = 0');
+            }
+        });
+    }
 }

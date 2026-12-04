@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use Livewire\Component;
 
 class TotalGenerus extends Component
 {
+    use AuthorizesDataScope;
+
     public $selectedDesa = null;
     public $totalGenerus = 0;
 
@@ -22,6 +25,8 @@ class TotalGenerus extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->loadData();
     }
@@ -33,6 +38,8 @@ class TotalGenerus extends Component
             $this->totalGenerus = 0;
             return;
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         $query = Generus::query()
             ->whereHas('ms_kelompok', function ($q) {

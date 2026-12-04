@@ -19,6 +19,8 @@ class Delete extends Component
 
     public function ConfirmDeletePengguna()
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         if ($this->deleteId) {
             // Hapus data
             $user = User::find($this->deleteId);

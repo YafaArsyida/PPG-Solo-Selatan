@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\KegiatanGenerus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Daerah;
 use App\Models\Desa;
 use App\Models\KegiatanGenerus;
@@ -11,6 +12,8 @@ use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $ms_desa_id = null;
 
     public $scope = '';
@@ -50,8 +53,15 @@ class Create extends Component
 
     public function initCreate($desaId = null)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->resetInput();
         $this->ms_desa_id = $desaId;
+    }
+
+    public function updatedMsDesaId()
+    {
+        $this->ensureDesaAccessible($this->ms_desa_id);
     }
 
     protected function rules()
@@ -209,6 +219,8 @@ class Create extends Component
 
     public function updatedMsKelompokId()
     {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         $this->resetLokasiCustom();
         $this->loadLokasiDefault();
     }
@@ -278,6 +290,10 @@ class Create extends Component
     public function save()
     {
         $validated = $this->validate();
+
+        $this->ensureKegiatanScopeAllowed($validated['scope']);
+        $this->ensureDesaAccessible($this->ms_desa_id);
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         // Jika scope kelompok wajib pilih kelompok
         if ($validated['scope'] === 'kelompok' && !$this->ms_kelompok_id) {
@@ -376,7 +392,10 @@ class Create extends Component
 
     public function render()
     {
-        $kelompokQuery = Kelompok::orderBy('nama_kelompok');
+        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        $kelompokQuery = Kelompok::accessibleBy(auth()->user())
+            ->orderBy('nama_kelompok');
 
         if ($this->ms_desa_id) {
             $kelompokQuery->where('ms_desa_id', $this->ms_desa_id);

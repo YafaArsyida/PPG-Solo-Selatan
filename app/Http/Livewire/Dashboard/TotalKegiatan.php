@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus;
 use Livewire\Component;
 
 class TotalKegiatan extends Component
 {
+    use AuthorizesDataScope;
+
     public $selectedDesa = null;
     public $totalKegiatan = 0;
 
@@ -22,6 +25,8 @@ class TotalKegiatan extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->loadData();
     }
@@ -33,6 +38,8 @@ class TotalKegiatan extends Component
             $this->totalKegiatan = 0;
             return;
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         $query = KegiatanGenerus::query()
             ->where('ms_desa_id', $this->selectedDesa);

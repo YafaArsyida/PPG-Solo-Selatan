@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Administrasi\Generus;
 
 use App\Exports\ExportGenerus;
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\Kelompok;
 use Maatwebsite\Excel\Facades\Excel;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use AuthorizesDataScope;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -41,8 +43,15 @@ class Index extends Component
      */
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->selectedDesa = $desaId;
         $this->activeTab = 'semua';
+    }
+
+    public function updatedSelectedDesa()
+    {
+        $this->ensureDesaAccessible($this->selectedDesa);
     }
 
     public function getKelompokProperty()
@@ -51,7 +60,10 @@ class Index extends Component
             return collect();
         }
 
-        return Kelompok::where('ms_desa_id', $this->selectedDesa)
+        $this->ensureDesaAccessible($this->selectedDesa);
+
+        return Kelompok::accessibleBy(auth()->user())
+            ->where('ms_desa_id', $this->selectedDesa)
             ->orderBy('nama_kelompok')
             ->get();
     }
@@ -67,6 +79,8 @@ class Index extends Component
         if (!$this->selectedDesa) {
             return Generus::query()->whereRaw('1 = 0');
         }
+
+        $this->ensureDesaAccessible($this->selectedDesa);
 
         $query = Generus::with('ms_kelompok.ms_desa')
             ->whereHas('ms_kelompok', function ($q) {

@@ -20,6 +20,8 @@ class Detail extends Component
 
     public function detailPengguna($ms_pengguna_id)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         $pengguna = User::with('ms_akses_pengguna')->findOrFail($ms_pengguna_id);
 
         $this->penggunaDetail = $pengguna;

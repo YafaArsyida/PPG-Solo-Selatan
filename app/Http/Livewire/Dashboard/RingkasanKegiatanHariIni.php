@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus;
 use App\Models\PresensiKegiatanGenerus;
 use Livewire\Component;
 
 class RingkasanKegiatanHariIni extends Component
 {
+    use AuthorizesDataScope;
+
     public $selectedDesa = null;
     public $selectedKegiatan = null;
 
@@ -28,6 +31,8 @@ class RingkasanKegiatanHariIni extends Component
 
     public function parameterUpdated($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->resetSummary();
         $this->selectedDesa = $desaId;
         $this->selectedKegiatan = null;
@@ -47,6 +52,8 @@ class RingkasanKegiatanHariIni extends Component
             return;
         }
 
+        $this->ensureDesaAccessible($this->selectedDesa);
+
         $this->listKegiatan = KegiatanGenerus::query()
             ->where('ms_desa_id', $this->selectedDesa)
             // ->whereDate('tanggal', Carbon::today())
@@ -64,6 +71,15 @@ class RingkasanKegiatanHariIni extends Component
             $this->resetSummary();
             return;
         }
+
+        $this->ensureKegiatanAccessible($this->selectedKegiatan);
+
+        $kegiatan = KegiatanGenerus::find($this->selectedKegiatan);
+
+        abort_unless(
+            $kegiatan && (int) $kegiatan->ms_desa_id === (int) $this->selectedDesa,
+            403
+        );
 
         $query = PresensiKegiatanGenerus::where('ms_kegiatan_generus_id', $this->selectedKegiatan);
 

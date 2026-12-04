@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\KegiatanGenerus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus;
 use App\Models\PresensiKegiatanGenerus;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,8 @@ use Livewire\Component;
 
 class Delete extends Component
 {
+    use AuthorizesDataScope;
+
     public $kegiatanId = null;
 
     protected $listeners = [
@@ -17,12 +20,16 @@ class Delete extends Component
 
     public function KegiatanDelete($kegiatanId)
     {
+        $this->ensureKegiatanManageable($kegiatanId);
+
         $this->kegiatanId = $kegiatanId;
     }
 
     public function deleteKegiatan()
     {
         if (!$this->kegiatanId) return;
+
+        $this->ensureKegiatanManageable($this->kegiatanId);
 
         $kegiatan = KegiatanGenerus::find($this->kegiatanId);
 

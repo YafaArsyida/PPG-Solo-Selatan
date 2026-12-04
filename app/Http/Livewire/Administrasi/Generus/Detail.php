@@ -2,11 +2,14 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use Livewire\Component;
 
 class Detail extends Component
 {
+    use AuthorizesDataScope;
+
     public $generus;
 
     protected $listeners = [
@@ -15,6 +18,8 @@ class Detail extends Component
 
     public function GenerusDetail($generusId)
     {
+        $this->ensureGenerusAccessible($generusId);
+
         $this->generus = Generus::with('ms_kelompok.ms_desa')
             ->find($generusId);
 

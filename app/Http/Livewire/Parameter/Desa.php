@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\Parameter;
 
 use App\Models\Desa as ModelsDesa;
-use App\Models\Kelompok;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -13,54 +12,7 @@ class Desa extends Component
 
     private function getDesaQuery()
     {
-        $user = Auth::user();
-
-        // SUPERADMIN
-        if ($user->peran === 'SUPERADMIN') {
-            return ModelsDesa::query();
-        }
-
-        $aksesPengguna = $user->ms_akses_pengguna;
-
-        if ($aksesPengguna->isEmpty()) {
-            return ModelsDesa::query()->whereRaw('1 = 0');
-        }
-
-        // Memiliki akses seluruh daerah
-        if ($aksesPengguna->contains('scope_type', 'daerah')) {
-            return ModelsDesa::query();
-        }
-
-        $query = ModelsDesa::query();
-
-        $query->where(function ($q) use ($aksesPengguna) {
-
-            foreach ($aksesPengguna as $akses) {
-
-                switch ($akses->scope_type) {
-
-                    // akses desa -> desa tersebut
-                    case 'desa':
-
-                        $q->orWhere('ms_desa_id', $akses->scope_id);
-
-                        break;
-
-                    // akses kelompok -> desa dari kelompok tersebut
-                    case 'kelompok':
-
-                        $q->orWhereIn(
-                            'ms_desa_id', Kelompok::query()
-                            ->where('ms_kelompok_id', $akses->scope_id)
-                            ->pluck('ms_desa_id')
-                        );
-
-                        break;
-                }
-            }
-        });
-
-        return $query;
+        return ModelsDesa::accessibleBy(Auth::user());
     }
 
     public function mount()
@@ -72,6 +24,13 @@ class Desa extends Component
 
     public function updatedSelectedDesa()
     {
+        if ($this->selectedDesa !== null) {
+            abort_unless(
+                $this->getDesaQuery()->where('ms_desa_id', $this->selectedDesa)->exists(),
+                403
+            );
+        }
+
         $this->checkAndEmitParameters();
     }
 
@@ -91,6 +50,13 @@ class Desa extends Component
 
     public function render()
     {
+        if ($this->selectedDesa !== null) {
+            abort_unless(
+                $this->getDesaQuery()->where('ms_desa_id', $this->selectedDesa)->exists(),
+                403
+            );
+        }
+
         return view('livewire.parameter.desa', [
             'select_desa' => $this->getDesaQuery()
                 ->orderBy('nama_desa')

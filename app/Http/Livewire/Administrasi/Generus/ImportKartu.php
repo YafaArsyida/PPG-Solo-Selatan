@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Administrasi\Generus;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use Livewire\Component;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExportKartuGenerus;
@@ -12,6 +13,7 @@ use Livewire\WithFileUploads;
 
 class ImportKartu extends Component
 {
+    use AuthorizesDataScope;
     use WithFileUploads;
 
     public $ms_kelompok_id;
@@ -28,6 +30,8 @@ class ImportKartu extends Component
 
     public function showImportKartu($ms_kelompok_id)
     {
+        $this->ensureKelompokAccessible($ms_kelompok_id);
+
         $this->ms_kelompok_id = $ms_kelompok_id;
 
         $this->newGenerusList = [];
@@ -41,6 +45,8 @@ class ImportKartu extends Component
     }
     public function exportKartuGenerus()
     {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         $generus = Generus::where(
             'ms_kelompok_id',
             $this->ms_kelompok_id
@@ -101,6 +107,8 @@ class ImportKartu extends Component
     }
     public function saveChanges()
     {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         if (!is_array($this->newGenerusList) || empty($this->newGenerusList)) {
             $this->dispatchBrowserEvent(
                 'alertify-error', ['message' => 'Tidak ada data yang akan diperbarui.']);
@@ -119,6 +127,8 @@ class ImportKartu extends Component
                 if (empty($row['ms_generus_id'])) {
                     continue;
                 }
+
+                $this->ensureGenerusAccessible($row['ms_generus_id']);
 
                 $generus = Generus::find(
                     $row['ms_generus_id']
