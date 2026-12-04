@@ -37,11 +37,33 @@
                     </div>
                 </div>
 
-                {{-- PARAMETER DESA --}}
+                {{-- PARAMETER DESA (mandiri, aman untuk guest) --}}
                 @if ($kegiatan->scope === 'daerah')
                     <div class="col-lg-4 col-sm-6">
                         <div class="d-flex justify-content-lg-end">
-                            @livewire('parameter.desa')
+                            <div class="input-group mt-3 mt-lg-0">
+                                <select
+                                    wire:model="selectedDesa"
+                                    class="form-select border-primary-subtle shadow-sm"
+                                    style="cursor: pointer;"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-trigger="hover"
+                                    data-bs-placement="top"
+                                    title="Pilih Desa"
+                                >
+                                    @forelse ($listDesa as $item)
+                                        <option value="{{ $item->ms_desa_id }}">
+                                            Desa {{ $item->nama_desa }}
+                                        </option>
+                                    @empty
+                                        <option value="">Tidak ada desa</option>
+                                    @endforelse
+                                </select>
+
+                                <span class="input-group-text bg-primary-subtle border-primary-subtle text-primary">
+                                    <i class="ri-government-line"></i>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 @endif
