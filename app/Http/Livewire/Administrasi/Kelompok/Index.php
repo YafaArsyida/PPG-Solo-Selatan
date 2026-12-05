@@ -39,6 +39,13 @@ class Index extends Component
         $this->ensureDesaAccessible($this->selectedDesa);
     }
 
+    public function resetFilter()
+    {
+        $this->search = '';
+        $this->selectedDesa = null;
+        $this->activeTab = 'semua';
+    }
+
     public function render()
     {
         $query = Kelompok::accessibleBy(auth()->user())

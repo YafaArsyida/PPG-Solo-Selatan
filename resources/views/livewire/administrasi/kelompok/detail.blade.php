@@ -1,6 +1,6 @@
 <div wire:ignore.self class="modal fade" id="ModalDetailKelompok" tabindex="-1"
     aria-labelledby="ModalDetailKelompokLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             {{-- HEADER --}}
             <div class="modal-header border-0 pb-0 p-4">
@@ -26,6 +26,13 @@
                 </button>
             </div>
             <div class="modal-body p-4">
+                <div wire:loading.flex wire:target="KelompokDetail"
+                    class="flex-column align-items-center justify-content-center text-center py-5">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    <div class="text-muted fs-13 mt-2">
+                        Memuat data...
+                    </div>
+                </div>
                 @if($kelompok) {{-- HERO SECTION --}}
                 <div class="bg-light rounded-4 p-4 mb-4">
                     <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">

@@ -76,7 +76,7 @@
     <div class="card-body border-top bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-xxl-5 col-lg-6">
+            <div class="col-xxl-4 col-lg-6">
                 <label class="form-label fw-semibold">
                     Cari Nama Generus
                 </label>
@@ -87,8 +87,8 @@
                     </i>
                 </div>
             </div>
-            {{-- GENDER --}}
-            <div class="col-xxl-2 col-lg-3 col-sm-6">
+            {{-- STATUS --}}
+            <div class="col-xxl-2 col-lg-2 col-sm-6">
                 <label class="form-label  fw-semibold">
                     Status Sambung
                 </label>
@@ -104,7 +104,7 @@
                     </option>
                 </select>
             </div>
-            <div class="col-xxl-2 col-lg-3 col-sm-6">
+            <div class="col-xxl-2 col-lg-2 col-sm-6">
                 <label class="form-label  fw-semibold">
                     Gender
                 </label>
@@ -121,7 +121,7 @@
                 </select>
             </div>
             {{-- JENJANG --}}
-            <div class="col-xxl-3 col-lg-3 col-sm-6">
+            <div class="col-xxl-2 col-lg-2 col-sm-6">
                 <label class="form-label fw-semibold">
                     Jenjang Usia
                 </label>
@@ -145,6 +145,14 @@
                         Mandiri (&gt; 17 Tahun)
                     </option>
                 </select>
+            </div>
+            {{-- RESET --}}
+            <div class="col-xxl-2 col-lg-12 col-sm-6">
+                <button type="button" class="btn btn-light border w-100 rounded-pill" wire:click="resetFilter"
+                    wire:loading.attr="disabled" wire:target="resetFilter,search,status_generus,gender,jenjangUsia">
+                    <i class="ri-refresh-line me-1"></i>
+                    Reset Filter
+                </button>
             </div>
         </div>
     </div>
@@ -179,7 +187,17 @@
                 </ul>
             </div>
             {{-- TAB CONTENT --}}
-            <div class="bg-white">
+            <div class="bg-white position-relative">
+                <div wire:loading.flex
+                    class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+                    style="z-index: 5;">
+                    <div class="text-center">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <div class="text-muted fs-13 mt-2">
+                            Memuat data...
+                        </div>
+                    </div>
+                </div>
                 <div class="tab-content">
                     {{-- SEMUA GENERUS --}}
                     <div class="tab-pane fade {{ $activeTab === 'semua' ? 'show active' : '' }}" id="tabSemua" role="tabpanel">
@@ -261,9 +279,16 @@
                     </button>
     
                     <button type="button" class="btn btn-success rounded-pill px-4" id="konfirmasiExportLaporan"
-                        data-bs-dismiss="modal" wire:click="exportExcel">
-                        <i class="ri-file-excel-2-line me-1"></i>
-                        Ya, Export
+                        data-bs-dismiss="modal" wire:click="exportExcel" wire:loading.attr="disabled"
+                        wire:target="exportExcel">
+                        <span wire:loading.remove wire:target="exportExcel">
+                            <i class="ri-file-excel-2-line me-1"></i>
+                            Ya, Export
+                        </span>
+                        <span wire:loading wire:target="exportExcel">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Menyiapkan...
+                        </span>
                     </button>
                 </div>
             </div>

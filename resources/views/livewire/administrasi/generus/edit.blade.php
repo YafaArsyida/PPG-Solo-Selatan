@@ -1,5 +1,5 @@
 <div wire:ignore.self class="modal fade" id="ModalEditGenerus" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             {{-- HEADER --}}
             <div class="modal-header border-0 pb-0 p-4">
@@ -24,7 +24,7 @@
                     </i>
                 </button>
             </div>
-            <form wire:submit.prevent="update">
+            <form wire:submit.prevent="update" class="d-flex flex-column overflow-hidden">
                 <div class="modal-body p-4">
                     {{-- INFORMASI UTAMA --}}
                     <div class="mb-4">
@@ -236,10 +236,16 @@
                         </i>
                         Tutup
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4">
-                        <i class="ri-save-3-line me-1">
-                        </i>
-                        Perbarui Data
+                    <button type="submit" class="btn btn-primary rounded-pill px-4" wire:loading.attr="disabled"
+                        wire:target="update">
+                        <span wire:loading.remove wire:target="update">
+                            <i class="ri-save-3-line me-1"></i>
+                            Perbarui Data
+                        </span>
+                        <span wire:loading wire:target="update">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Memperbarui...
+                        </span>
                     </button>
                 </div>
             </form>

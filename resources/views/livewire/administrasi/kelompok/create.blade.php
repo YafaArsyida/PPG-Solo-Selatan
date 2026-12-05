@@ -1,5 +1,5 @@
 <div class="modal fade" id="ModalKelompokCreate" tabindex="-1" aria-hidden="true" wire:ignore.self>
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             {{-- HEADER --}}
             <div class="modal-header border-0 pb-0 p-4">
@@ -23,7 +23,7 @@
                     </i>
                 </button>
             </div>
-            <form wire:submit.prevent="save">
+            <form wire:submit.prevent="save" class="d-flex flex-column overflow-hidden">
                 <div class="modal-body p-4">
                     {{-- SECTION : INFORMASI UTAMA --}}
                     <div class="mb-4">
@@ -158,10 +158,16 @@
                         </i>
                         Tutup
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                        <i class="ri-save-3-line me-1">
-                        </i>
-                        Simpan Kelompok
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" wire:loading.attr="disabled"
+                        wire:target="save">
+                        <span wire:loading.remove wire:target="save">
+                            <i class="ri-save-3-line me-1"></i>
+                            Simpan Kelompok
+                        </span>
+                        <span wire:loading wire:target="save">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Menyimpan...
+                        </span>
                     </button>
                 </div>
             </form>

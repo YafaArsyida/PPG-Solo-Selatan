@@ -132,40 +132,49 @@
                     </button>
                 </div>
             </div>
+            {{-- RESET FILTER --}}
+            <div class="col-12 d-flex justify-content-end">
+                <button type="button" class="btn btn-light border rounded-pill px-3" wire:click="resetFilter"
+                    wire:loading.attr="disabled"
+                    wire:target="resetFilter,search,tipeKegiatan,ms_kelompok_id,jenjangUsia,startDate,endDate">
+                    <i class="ri-refresh-line me-1"></i>
+                    Reset Filter
+                </button>
+            </div>
         </div>
     </div>
 
     {{-- TABLE --}}
-    <div class="card-body pt-3">
+    <div class="card-body pt-3 position-relative">
+        <div wire:loading.flex
+            class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+            style="z-index: 5;">
+            <div class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <div class="text-muted fs-13 mt-2">
+                    Memuat data...
+                </div>
+            </div>
+        </div>
         <div class="table-responsive">
             <table id="Laporan" class="table table-hover align-middle table-nowrap mb-0">
                 <thead class="table-light">
                     <tr class="text-uppercase fw-semibold">
                         <th class="text-center" width="50">No</th>
-                        <th class="text-center" width="50">Hapus</th>
                         <th>Jadwal</th>
                         <th>Kegiatan</th>
                         <th>Peserta</th>
                         <th>Level</th>
                         <th>Tempat</th>
-                        <th class="text-center" width="170">Aksi</th>
+                        <th class="text-center" width="240">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($listKegiatan as $index => $item)
-                    <tr class="fw-semibold">
+                    <tr class="fw-semibold" wire:key="kegiatan-{{ $item->ms_kegiatan_generus_id }}">
                         {{-- NO --}}
                         <td class="text-muted text-center">
                             {{ $listKegiatan->firstItem() + $index }}
-                        </td>
-                        <td class="text-center">
-                            {{-- DELETE --}}
-                            <a href="#ModalDeleteKegiatan" data-bs-toggle="modal" wire:click.prevent="$emit('KegiatanDelete', {{ $item->ms_kegiatan_generus_id }})"
-                                class="btn btn-soft-danger btn-sm rounded-pill px-3 {{ $item->status === 'selesai' ? 'disabled opacity-50' : '' }}"
-                                title="Hapus Kegiatan">
-                                <i class="ri-delete-bin-5-line me-1"></i>
-                                Hapus
-                            </a>
                         </td>
                         {{-- JADWAL --}}
                         <td>
@@ -284,12 +293,21 @@
                                     <i class="ri-pencil-line me-1"></i>
                                     Edit
                                 </a>
+
+                                {{-- DELETE --}}
+                                <a href="#ModalDeleteKegiatan" data-bs-toggle="modal"
+                                    class="btn btn-soft-danger btn-sm rounded-pill px-3 {{ $item->status === 'selesai' ? 'disabled opacity-50' : '' }}"
+                                    wire:click.prevent="$emit('KegiatanDelete', {{ $item->ms_kegiatan_generus_id }})"
+                                    title="Hapus Kegiatan">
+                                    <i class="ri-delete-bin-5-line me-1"></i>
+                                    Hapus
+                                </a>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <div class="d-flex flex-column align-items-center">
                                 <div class="avatar-md mb-3">
                                     <div class="avatar-title bg-light text-muted rounded-circle fs-2">
@@ -436,7 +454,7 @@
 
                 var data = [];
                 // Kolom yang ingin diexport 
-                var exportCols = [0,2,3,4,5,6];
+                var exportCols = [0,1,2,3,4,5];
 
                 // Ambil header
                 var headers = [];

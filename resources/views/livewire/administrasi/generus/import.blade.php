@@ -1,5 +1,5 @@
 <div wire:ignore.self class="modal fade" id="ModalImportGenerus" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
             {{-- HEADER --}}
             <div class="modal-header border-0 pb-0 p-4">
@@ -30,7 +30,7 @@
                     </button>
                 </div>
             </div>
-            <form wire:submit.prevent="importGenerus">
+            <form wire:submit.prevent="importGenerus" class="d-flex flex-column overflow-hidden">
                 <div class="modal-body px-4 py-4">
                     {{-- TOP ICON --}}
                     <div class="text-center mb-4">
@@ -61,6 +61,11 @@
                                         </span>
                                     </label>
                                     <input type="file" wire:model="file_import" id="file_import" class="form-control">
+                                    <div wire:loading wire:target="file_import" class="form-text text-primary">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"
+                                            aria-hidden="true"></span>
+                                        Membaca file Excel...
+                                    </div>
                                     <div class="form-text">
                                         Format file yang didukung: .xlsx
                                     </div>
@@ -198,10 +203,16 @@
                         </i>
                         Tutup
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4">
-                        <i class="ri-upload-2-line me-1">
-                        </i>
-                        Import Generus
+                    <button type="submit" class="btn btn-primary rounded-pill px-4" wire:loading.attr="disabled"
+                        wire:target="importGenerus">
+                        <span wire:loading.remove wire:target="importGenerus">
+                            <i class="ri-upload-2-line me-1"></i>
+                            Import Generus
+                        </span>
+                        <span wire:loading wire:target="importGenerus">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Mengimpor...
+                        </span>
                     </button>
                 </div>
             </form>

@@ -1,7 +1,7 @@
 <div wire:ignore.self class="modal fade" id="ModalDeleteGenerus" tabindex="-1" aria-labelledby="deleteGenerusLabel"
     aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
@@ -96,10 +96,17 @@
 
                 </button>
 
-                <button type="button" class="btn btn-danger rounded-pill px-4" wire:click="deleteGenerus">
+                <button type="button" class="btn btn-danger rounded-pill px-4" wire:click="deleteGenerus"
+                    wire:loading.attr="disabled" wire:target="deleteGenerus">
 
-                    <i class="ri-delete-bin-6-line me-1"></i>
-                    Ya, Hapus
+                    <span wire:loading.remove wire:target="deleteGenerus">
+                        <i class="ri-delete-bin-6-line me-1"></i>
+                        Ya, Hapus
+                    </span>
+                    <span wire:loading wire:target="deleteGenerus">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        Menghapus...
+                    </span>
 
                 </button>
 

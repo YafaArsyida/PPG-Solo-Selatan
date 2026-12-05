@@ -1,5 +1,5 @@
 <div wire:ignore.self class="modal fade" id="ModalImportKartu" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
             <!-- HEADER -->
             <div class="modal-header border-0 pb-0 p-4">
@@ -94,9 +94,17 @@
                                 </div>
                                 <hr>
                                 <div class="d-grid">
-                                    <button type="button" class="btn btn-success" wire:click="exportKartuGenerus">
-                                        <i class="ri-file-excel-2-line me-1"></i>
-                                        Download Template
+                                    <button type="button" class="btn btn-success" wire:click="exportKartuGenerus"
+                                        wire:loading.attr="disabled" wire:target="exportKartuGenerus">
+                                        <span wire:loading.remove wire:target="exportKartuGenerus">
+                                            <i class="ri-file-excel-2-line me-1"></i>
+                                            Download Template
+                                        </span>
+                                        <span wire:loading wire:target="exportKartuGenerus">
+                                            <span class="spinner-border spinner-border-sm me-1" role="status"
+                                                aria-hidden="true"></span>
+                                            Menyiapkan...
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -189,7 +197,17 @@
             <div class="modal-footer">
                 <a href="javascript:void(0);" class="btn btn-link link-success shadow-none fw-medium" data-bs-dismiss="modal">
                     <i class="ri-close-line me-1 align-middle"></i> Tutup</a>
-                <button class="btn btn-primary" wire:click="saveChanges">Simpan Perubahan</button>
+                <button class="btn btn-primary" wire:click="saveChanges" wire:loading.attr="disabled"
+                    wire:target="saveChanges">
+                    <span wire:loading.remove wire:target="saveChanges">
+                        <i class="ri-save-3-line me-1"></i>
+                        Simpan Perubahan
+                    </span>
+                    <span wire:loading wire:target="saveChanges">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        Menyimpan...
+                    </span>
+                </button>
             </div>
         </div>
     </div>

@@ -112,6 +112,19 @@ class Index extends Component
         $this->dispatchBrowserEvent('alertify-success', ['message' => 'Memperbarui...']);
     }
 
+    public function resetFilter()
+    {
+        $this->search = '';
+        $this->tipeKegiatan = '';
+        $this->ms_kelompok_id = null;
+        $this->jenjangUsia = null;
+        $this->startDate = now()->startOfMonth()->format('Y-m-d');
+        $this->endDate = now()->endOfMonth()->format('Y-m-d');
+
+        $this->loadKelompok();
+        $this->resetPage();
+    }
+
     public function getQueryProperty()
     {
         $this->ensureDesaAccessible($this->ms_desa_id);

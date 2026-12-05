@@ -4,34 +4,21 @@
             <thead class="table-light">
                 <tr class="text-uppercase fw-semibold">
                     <th width="60" class="text-center">No</th>
-                    <th class="text-center">Hapus</th>
                     <th>Generus</th>
                     <th>L/P</th>
-                    {{-- <th>Kartu</th> --}}
                     <th>Status</th>
                     <th>Kontak</th>
                     <th>Kelompok</th>
                     <th class="text-center">Usia</th>
                     <th>Jenjang</th>
-                    {{-- <th>Desa</th> --}}
-                    <th width="170" class="text-center">Aksi</th>
+                    <th width="240" class="text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($listGenerus as $row)
-                <tr>
+                <tr wire:key="generus-{{ $row->ms_generus_id }}">
                     <td class="text-center text-muted fw-semibold">
                         {{ ($listGenerus->currentPage() - 1) * $listGenerus->perPage() + $loop->iteration }}
-                    </td>
-                    <td class="text-center">
-                        {{-- DELETE --}}
-                        <a href="#ModalDeleteGenerus" data-bs-toggle="modal"
-                            class="btn btn-soft-danger btn-sm rounded-pill px-3" title="Hapus Data Generus"
-                            wire:click.prevent="$emit('GenerusDelete', {{ $row->ms_generus_id }})">
-
-                            <i class="ri-delete-bin-5-line me-1"></i>
-                            Hapus
-                        </a>
                     </td>
                     {{-- NAMA --}}
                     <td>
@@ -52,14 +39,29 @@
                             </div>
                         </div>
                     </td>
+                    {{-- JENIS KELAMIN --}}
                     <td>
-                        {{ $row->jenis_kelamin }}
+                        @if($row->jenis_kelamin)
+                        <span class="badge {{ $row->jenis_kelamin == 'perempuan' ? 'bg-danger-subtle text-danger' : 'bg-primary-subtle text-primary' }} rounded-pill">
+                            {{ $row->jenis_kelamin == 'perempuan' ? 'P' : 'L' }}
+                        </span>
+                        @else
+                        <span class="text-muted">-</span>
+                        @endif
                     </td>
-                    {{-- <td>
-                        {{ $row->nomor_kartu }}
-                    </td> --}}
+                    {{-- STATUS --}}
                     <td>
-                        {{ $row->status_generus }}
+                        @php
+                            $statusClass = match ($row->status_generus) {
+                                'sambung' => 'success',
+                                'pindah sambung' => 'info',
+                                'nonaktif' => 'secondary',
+                                default => 'light',
+                            };
+                        @endphp
+                        <span class="badge bg-{{ $statusClass }}-subtle text-{{ $statusClass }} rounded-pill px-3 py-2">
+                            {{ ucwords(str_replace('_', ' ', $row->status_generus ?? '-')) }}
+                        </span>
                     </td>
                     {{-- TELEPON --}}
                     <td>
@@ -113,20 +115,9 @@
                         </span>
                         @endif
                     </td>
-                    {{-- DESA --}}
-                    {{-- <td>
-                        <div class="d-flex align-items-center text-muted">
-                            <i class="ri-government-line text-primary me-2">
-                            </i>
-                            <span class="fw-medium text-body">
-                                {{ $row->ms_kelompok->ms_desa->nama_desa ?? '-' }}
-                            </span>
-                        </div>
-                    </td> --}}
                     {{-- AKSI --}}
                     <td>
                         <div class="d-flex justify-content-center gap-2">
-    
                             {{-- DETAIL --}}
                             <a href="#ModalDetailGenerus" data-bs-toggle="modal"
                                 class="btn btn-soft-primary btn-sm rounded-pill px-3" title="Lihat Detail Generus"
@@ -134,7 +125,7 @@
                                 <i class="ri-eye-line me-1"></i>
                                 Detail
                             </a>
-    
+
                             {{-- EDIT --}}
                             <a href="#ModalEditGenerus" data-bs-toggle="modal"
                                 class="btn btn-primary btn-sm rounded-pill px-3" title="Edit Data Generus"
@@ -142,13 +133,20 @@
                                 <i class="ri-pencil-line me-1"></i>
                                 Edit
                             </a>
-    
+
+                            {{-- DELETE --}}
+                            <a href="#ModalDeleteGenerus" data-bs-toggle="modal"
+                                class="btn btn-soft-danger btn-sm rounded-pill px-3" title="Hapus Data Generus"
+                                wire:click.prevent="$emit('GenerusDelete', {{ $row->ms_generus_id }})">
+                                <i class="ri-delete-bin-5-line me-1"></i>
+                                Hapus
+                            </a>
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="10" class="text-center py-5">
+                    <td colspan="9" class="text-center py-5">
                         <div class="d-flex flex-column align-items-center">
                             <div class="avatar-md mb-3">
                                 <div class="avatar-title bg-light text-muted rounded-circle">

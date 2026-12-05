@@ -1,7 +1,7 @@
 <div class="row g-4">
     @forelse($listKelompok as $item)
     <div class="col-xxl-4 col-lg-6">
-        <div class="card border-1 shadow-sm rounded-4 h-100 kelompok-card">
+        <div class="card border-0 shadow-sm rounded-4 h-100 kelompok-card">
             {{-- HEADER --}}
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
@@ -154,7 +154,7 @@
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body text-center py-5">
                 <div class="mb-3">
-                    <i class="ri-inbox-2-line text-muted" style="font-size: 48px;"></i>
+                    <i class="ri-inbox-2-line text-muted fs-1"></i>
                 </div>
                 <h5 class="fw-semibold mb-1">
                     Data kelompok kosong

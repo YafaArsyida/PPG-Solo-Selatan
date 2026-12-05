@@ -45,6 +45,13 @@
             </div>
 
             {{-- BODY --}}
+            <div wire:loading.flex wire:target="KegiatanDetail"
+                class="modal-body flex-column align-items-center justify-content-center text-center py-5">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <div class="text-muted fs-13 mt-2">
+                    Memuat data...
+                </div>
+            </div>
             @if ($kegiatan)
                 <div class="modal-body">
 

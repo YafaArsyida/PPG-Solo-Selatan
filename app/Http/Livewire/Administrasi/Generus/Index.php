@@ -38,6 +38,23 @@ class Index extends Component
         $this->activeTab = $tab;
     }
 
+    public function updating($property)
+    {
+        if ($property !== 'page') {
+            $this->resetPage();
+        }
+    }
+
+    public function resetFilter()
+    {
+        $this->search = '';
+        $this->gender = '';
+        $this->status_generus = 'sambung';
+        $this->jenjangUsia = '';
+        $this->activeTab = 'semua';
+        $this->resetPage();
+    }
+
     /**
      * Terima parameter dari @livewire('parameter.desa')
      */

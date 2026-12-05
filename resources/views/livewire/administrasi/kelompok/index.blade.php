@@ -42,7 +42,7 @@
     <div class="card-body border-top border-bottom bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-xxl-9 col-lg-8">
+            <div class="col-xxl-7 col-lg-6">
                 <label class="form-label fw-semibold">
                     Pencarian Kelompok
                 </label>
@@ -53,8 +53,17 @@
                     </i>
                 </div>
             </div>
+            {{-- RESET --}}
+            <div class="col-xxl-2 col-lg-3">
+                <button type="button" class="btn btn-light border w-100 rounded-pill" wire:click="resetFilter"
+                    wire:loading.attr="disabled" wire:target="resetFilter,search">
+                    <i class="ri-refresh-line me-1">
+                    </i>
+                    Reset
+                </button>
+            </div>
             {{-- MASTER DESA --}}
-            <div class="col-xxl-3 col-lg-4">
+            <div class="col-xxl-3 col-lg-3">
                 <button type="button" class="btn btn-primary border w-100 rounded-pill" data-bs-toggle="modal"
                     data-bs-target="#ModalDesaCreate" wire:click="$emit('DesaCreate')">
                     <i class="ri-add-circle-line me-1">
@@ -68,7 +77,7 @@
     <div class="card-body">
         <div class="overflow-hidden">
             {{-- NAV TAB --}}
-            <div class="px-3 pt-3">
+            <div class="px-3 p-3">
                 <ul class="nav nav-pills gap-2 flex-nowrap overflow-auto pb-3" role="tablist">
                     {{-- SEMUA --}}
                     <li class="nav-item flex-shrink-0">
@@ -95,7 +104,17 @@
                 </ul>
             </div>
             {{-- CONTENT --}}
-            <div class="bg-white">
+            <div class="bg-white position-relative">
+                <div wire:loading.flex
+                    class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+                    style="z-index: 5;">
+                    <div class="text-center">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <div class="text-muted fs-13 mt-2">
+                            Memuat data...
+                        </div>
+                    </div>
+                </div>
                 <div class="tab-content">
                     {{-- SEMUA KELOMPOK --}}
                     <div class="tab-pane fade {{ $activeTab === 'semua' ? 'show active' : '' }}" id="tabAll" role="tabpanel">
