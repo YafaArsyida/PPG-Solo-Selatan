@@ -42,7 +42,7 @@
     <div class="card-body border-top border-bottom bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-xxl-7 col-lg-6">
+            <div class="col-xxl-10 col-lg-10">
                 <label class="form-label fw-semibold">
                     Pencarian Kelompok
                 </label>
@@ -53,17 +53,8 @@
                     </i>
                 </div>
             </div>
-            {{-- RESET --}}
-            <div class="col-xxl-2 col-lg-3">
-                <button type="button" class="btn btn-light border w-100 rounded-pill" wire:click="resetFilter"
-                    wire:loading.attr="disabled" wire:target="resetFilter,search">
-                    <i class="ri-refresh-line me-1">
-                    </i>
-                    Reset
-                </button>
-            </div>
             {{-- MASTER DESA --}}
-            <div class="col-xxl-3 col-lg-3">
+            <div class="col-xxl-2 col-lg-2">
                 <button type="button" class="btn btn-primary border w-100 rounded-pill" data-bs-toggle="modal"
                     data-bs-target="#ModalDesaCreate" wire:click="$emit('DesaCreate')">
                     <i class="ri-add-circle-line me-1">

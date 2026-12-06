@@ -44,7 +44,7 @@
     <div class="card-body border-top border-bottom bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-12 col-lg-6 col-xxl-3">
+            <div class="col-12 col-md-6 col-lg-4 col-xxl-3">
                 <label class="form-label fw-semibold">
                     Cari Kegiatan
                 </label>
@@ -56,7 +56,7 @@
                 </div>
             </div>
             {{-- TIPE --}}
-            <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
+            <div class="col-6 col-md-3 col-lg-2 col-xxl-2">
                 <label class="form-label fw-semibold">
                     Tipe Kegiatan
                 </label>
@@ -76,7 +76,7 @@
                 </select>
             </div>
             {{-- KELOMPOK --}}
-            <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
+            <div class="col-6 col-md-3 col-lg-2 col-xxl-2">
                 <label class="form-label fw-semibold">
                     Kelompok
                 </label>
@@ -92,7 +92,7 @@
                 </select>
             </div>
             {{-- JENJANG --}}
-            <div class="col-6 col-md-4 col-lg-3 col-xxl-2">
+            <div class="col-6 col-md-3 col-lg-2 col-xxl-2">
                 <label class="form-label fw-semibold">
                     Jenjang Usia
                 </label>
@@ -115,31 +115,24 @@
                 </select>
             </div>
             {{-- PERIODE --}}
-            <div class="col-12 col-xl-8 col-xxl-3">
+            <div class="col-12 col-lg-6 col-xxl-3">
                 <label class="form-label fw-semibold">
                     Periode
                 </label>
                 <div class="d-flex align-items-center gap-2">
-                    <input type="date" class="form-control rounded-3" wire:model="startDate" value="{{ $startDate }}">
+                    <input type="date" class="form-control rounded-3" wire:model="startDate">
                     <div class="text-muted flex-shrink-0">
                         —
                     </div>
-                    <input type="date" class="form-control rounded-3" wire:model="endDate" value="{{ $endDate }}">
+                    <input type="date" class="form-control rounded-3" wire:model="endDate">
                     <button type="button" class="btn btn-soft-secondary btn-icon rounded-circle flex-shrink-0"
-                        wire:click="resetTanggal" title="Reset Tanggal">
-                        <i class="ri-refresh-line">
-                        </i>
+                        wire:click="resetFilter" wire:loading.attr="disabled" wire:target="resetFilter"
+                        title="Reset semua filter" aria-label="Reset semua filter">
+                        <i class="ri-refresh-line" wire:loading.remove wire:target="resetFilter"></i>
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"
+                            wire:loading wire:target="resetFilter"></span>
                     </button>
                 </div>
-            </div>
-            {{-- RESET FILTER --}}
-            <div class="col-12 d-flex justify-content-end">
-                <button type="button" class="btn btn-light border rounded-pill px-3" wire:click="resetFilter"
-                    wire:loading.attr="disabled"
-                    wire:target="resetFilter,search,tipeKegiatan,ms_kelompok_id,jenjangUsia,startDate,endDate">
-                    <i class="ri-refresh-line me-1"></i>
-                    Reset Filter
-                </button>
             </div>
         </div>
     </div>

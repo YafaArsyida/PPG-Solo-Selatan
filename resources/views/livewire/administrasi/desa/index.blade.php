@@ -1,12 +1,9 @@
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden" id="desaList">
+<div class="card shadow-sm rounded-4 overflow-hidden" id="desaList">
     {{-- PARAMETER & FILTER --}}
     <div class="card-body border-bottom bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-xxl-7 col-lg-6">
-                <label class="form-label fw-semibold">
-                    Pencarian Desa
-                </label>
+            <div class="col-xxl-8 col-lg-8">
                 <div class="position-relative">
                     <input type="text" class="form-control ps-5" wire:model.debounce.300ms="search"
                         placeholder="Cari nama desa atau masjid...">
@@ -15,13 +12,8 @@
                 </div>
             </div>
             {{-- ACTION --}}
-            <div class="col-xxl-5 col-lg-6">
+            <div class="col-xxl-4 col-lg-4">
                 <div class="d-flex justify-content-lg-end gap-2 flex-wrap">
-                    <button type="button" class="btn btn-light border rounded-pill px-3" wire:click="resetFilter"
-                        wire:loading.attr="disabled" wire:target="resetFilter,search">
-                        <i class="ri-refresh-line me-1"></i>
-                        Reset
-                    </button>
                     <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
                         data-bs-target="#ModalDesaCreate" wire:click="$emit('DesaCreate')">
                         <i class="ri-add-line me-1"></i>
@@ -60,9 +52,7 @@
                     <tr wire:key="desa-{{ $kat->ms_desa_id }}">
                         {{-- NO --}}
                         <td class="text-center">
-                            <span class="badge bg-light text-dark rounded-pill px-3 py-2">
-                                {{ $data->firstItem() + $index }}
-                            </span>
+                            {{ $data->firstItem() + $index }}
                         </td>
                         {{-- INFORMASI --}}
                         <td>

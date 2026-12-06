@@ -36,7 +36,7 @@ Keterbatasan: verifikasi visual browser (desktop/mobile) belum dilakukan pada se
 - State filter/pagination minimal pada komponen Livewire terkait.
 - Standar visual: card, filter, tabel, pagination, empty state, badge, modal, dan loading.
 
-### Tidak termasuk ruang lingkup
+### Tidak termasuk ruang lingkup    
 
 - Perubahan query bisnis, aturan otorisasi/data scope, validasi, dan relasi model.
 - Perubahan struktur database/migrasi.

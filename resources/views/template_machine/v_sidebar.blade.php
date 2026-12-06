@@ -99,7 +99,7 @@
                     </a>
                 </li>
                 @endcan
-                @can('view-kurikulum')        
+                {{-- @can('view-kurikulum')        
                 <li class="menu-title"><span data-key="t-menu">Kurikulum KBM</span></li>
                 @can('manage-periode')
                 <li class="nav-item">
@@ -150,7 +150,7 @@
                         <span>Notula</span>
                     </a>
                 </li>
-                @endcan
+                @endcan --}}
                 <li class="menu-title"><span data-key="t-menu">sistem</span></li>
                 <!-- Profil Petugas -->
                 <li class="nav-item">

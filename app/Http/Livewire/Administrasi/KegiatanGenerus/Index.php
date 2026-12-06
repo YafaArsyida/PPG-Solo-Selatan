@@ -102,26 +102,15 @@ class Index extends Component
             ->get();
     }
 
-    public function resetTanggal()
-    {
-        // $this->startDate = now()->format('Y-m-d');
-        $this->startDate = now()->startOfMonth()->format('Y-m-d');
-        $this->endDate   = now()->endOfMonth()->format('Y-m-d');
-
-        $this->loadKelompok();
-        $this->dispatchBrowserEvent('alertify-success', ['message' => 'Memperbarui...']);
-    }
-
     public function resetFilter()
     {
         $this->search = '';
         $this->tipeKegiatan = '';
         $this->ms_kelompok_id = null;
         $this->jenjangUsia = null;
-        $this->startDate = now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = now()->endOfMonth()->format('Y-m-d');
+        $this->startDate = null;
+        $this->endDate = null;
 
-        $this->loadKelompok();
         $this->resetPage();
     }
 
