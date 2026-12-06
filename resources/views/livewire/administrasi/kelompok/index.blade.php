@@ -6,8 +6,8 @@
             <div>
                 <div class="d-flex align-items-center gap-3">
                     <div class="avatar-sm">
-                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
-                            <i class="ri-community-line">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                            <i class="ri-community-line fs-18">
                             </i>
                         </div>
                     </div>
@@ -15,7 +15,7 @@
                         <h5 class="fw-bold mb-1">
                             Administrasi Data Kelompok
                         </h5>
-                        <small>
+                        <small class="text-muted">
                             Kelola data desa, kelompok, dan generus binaan
                         </small>
                     </div>

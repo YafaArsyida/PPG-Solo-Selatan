@@ -4,11 +4,11 @@
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
             {{-- HEADER --}}
-            <div class="modal-header border-bottom p-4">
+            <div class="modal-header border-bottom">
                 <div class="d-flex align-items-center gap-3">
                     <div class="avatar-sm flex-shrink-0">
-                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
-                            <i class="ri-edit-2-line"></i>
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                            <i class="ri-edit-2-line fs-18"></i>
                         </div>
                     </div>
 
@@ -42,11 +42,15 @@
                     </div>
 
                     {{-- INFORMASI KEGIATAN --}}
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-1">Informasi Kegiatan</h6>
-                        <p class="text-muted mb-3">
-                            Tentukan cakupan dan identitas kegiatan.
-                        </p>
+                    <div class="border rounded-4 p-3 mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                    <i class="ri-information-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Informasi Kegiatan</h6>
+                        </div>
 
                         <div class="mb-3">
                             <label class="form-label">
@@ -125,14 +129,16 @@
                         </div>
                     </div>
 
-                    <hr class="border-dashed">
-
                     {{-- JADWAL --}}
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-1">Jadwal Kegiatan</h6>
-                        <p class="text-muted mb-3">
-                            Tentukan pola pelaksanaan kegiatan.
-                        </p>
+                    <div class="border rounded-4 p-3 mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-success-subtle text-success rounded-circle">
+                                    <i class="ri-calendar-check-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Jadwal Kegiatan</h6>
+                        </div>
 
                         {{-- PILIHAN TIPE --}}
                         <div class="d-flex flex-column gap-2 mb-3">
@@ -340,14 +346,16 @@
                         @endif
                     </div>
 
-                    <hr class="border-dashed">
-
                     {{-- LOKASI --}}
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-1">Lokasi Kegiatan</h6>
-                        <p class="text-muted mb-3">
-                            Tentukan tempat pelaksanaan kegiatan.
-                        </p>
+                    <div class="border rounded-4 p-3 mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-danger-subtle text-danger rounded-circle">
+                                    <i class="ri-map-pin-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Lokasi Kegiatan</h6>
+                        </div>
 
                         @if($scope && $lokasi_default)
                             <div class="border rounded-3 p-3 mb-3 bg-light-subtle">
@@ -430,14 +438,16 @@
                         @endif
                     </div>
 
-                    <hr class="border-dashed">
-
                     {{-- DESKRIPSI --}}
-                    <div>
-                        <h6 class="fw-bold mb-1">Deskripsi Kegiatan</h6>
-                        <p class="text-muted mb-3">
-                            Informasi tambahan (opsional).
-                        </p>
+                    <div class="border rounded-4 p-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-warning-subtle text-warning rounded-circle">
+                                    <i class="ri-file-text-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Deskripsi Kegiatan</h6>
+                        </div>
 
                         <textarea
                             class="form-control @error('deskripsi') is-invalid @enderror"

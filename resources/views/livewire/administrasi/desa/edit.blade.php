@@ -1,6 +1,6 @@
 <div wire:ignore.self class="modal fade" id="ModalEditDesa" tabindex="-1" aria-labelledby="ModalEditDesaLabel"
     aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
             {{-- HEADER --}}

@@ -1,4 +1,4 @@
-<div class="card border-0 rounded-4 overflow-hidden">
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
     {{-- HEADER --}}
     <div class="card-header border-0 p-4">
         <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
@@ -14,7 +14,7 @@
                     <h5 class="fw-bold mb-1">
                         Kehadiran Generus
                     </h5>
-                    <small>
+                    <small class="text-muted">
                         Monitoring data hadir, izin, dan verifikasi peserta kegiatan
                     </small>
                 </div>

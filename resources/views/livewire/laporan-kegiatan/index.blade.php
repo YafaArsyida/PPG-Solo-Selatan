@@ -1,13 +1,13 @@
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden" id="kegiatanGenerusList">
+<div class="card shadow-sm rounded-4 overflow-hidden" id="kegiatanGenerusList">
     {{-- HEADER --}}
     <div class="card-header bg-white border-0 p-4">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
             {{-- TITLE --}}
             <div>
                 <div class="d-flex align-items-center gap-3">
-                    <div class="avatar-sm">
-                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
-                            <i class="ri-calendar-event-line">
+                    <div class="avatar-sm flex-shrink-0">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                            <i class="ri-calendar-event-line fs-18">
                             </i>
                         </div>
                     </div>
@@ -16,7 +16,7 @@
                         <h5 class="fw-bold mb-1">
                             Laporan Kegiatan Generasi Penerus
                         </h5>
-                        <small>
+                        <small class="text-muted">
                             Kelola laporan kegiatan generus 
                         </small>
                     </div>
@@ -49,7 +49,7 @@
                     Cari Kegiatan
                 </label>
                 <div class="search-box">
-                    <input type="text" class="form-control" placeholder="Cari nama kegiatan..."
+                    <input type="text" class="form-control rounded-3" placeholder="Cari nama kegiatan..."
                         wire:model.debounce.500ms="search">
                     <i class="ri-search-line search-icon">
                     </i>
@@ -60,7 +60,7 @@
                 <label class="form-label fw-semibold">
                     Tipe Kegiatan
                 </label>
-                <select class="form-select" wire:model="tipeKegiatan">
+                <select class="form-select rounded-3" wire:model="tipeKegiatan">
                     <option value="">
                         Semua Kegiatan
                     </option>
@@ -80,7 +80,7 @@
                 <label class="form-label fw-semibold">
                     Kelompok
                 </label>
-                <select class="form-select" wire:model="ms_kelompok_id">
+                <select class="form-select rounded-3" wire:model="ms_kelompok_id">
                     <option value="">
                         Semua Kelompok
                     </option>
@@ -96,7 +96,7 @@
                 <label class="form-label fw-semibold">
                     Jenjang Usia
                 </label>
-                <select class="form-select" wire:model="jenjangUsia">
+                <select class="form-select rounded-3" wire:model="jenjangUsia">
                     <option value="">
                         Semua Jenjang
                     </option>
@@ -327,7 +327,7 @@
                         <td colspan="8" class="text-center py-5">
                             <div class="d-flex flex-column align-items-center">
                                 <div class="avatar-md mb-3">
-                                    <div class="avatar-title bg-light text-muted rounded-circle fs-2">
+                                    <div class="avatar-title bg-light text-muted rounded-circle fs-24">
                                         <i class="ri-calendar-event-line"></i>
                                     </div>
                                 </div>

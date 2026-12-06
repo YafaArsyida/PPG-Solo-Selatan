@@ -6,7 +6,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
             {{-- HEADER --}}
-            <div class="modal-header border-0 px-4 pt-4 pb-2">
+            <div class="modal-header border-bottom">
                 <div class="d-flex align-items-center gap-3">
                     <div class="avatar-sm flex-shrink-0">
                         <div class="avatar-title rounded-circle fs-18
@@ -53,7 +53,7 @@
                 </div>
             </div>
             @if ($kegiatan)
-                <div class="modal-body">
+                <div class="modal-body p-4">
 
                     {{-- IDENTITAS KEGIATAN --}}
                     <div class="text-center py-3 mb-3">

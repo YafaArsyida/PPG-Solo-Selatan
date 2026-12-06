@@ -1,9 +1,16 @@
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
     <div class="card-header bg-white border-0 p-4">
         <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-            <div>
-                <h5 class="fw-bold mb-1">Matrix Kehadiran Generus</h5>
-                <p class="text-muted mb-0">Laporan kehadiran per peserta berdasarkan tanggal kegiatan</p>
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-sm flex-shrink-0">
+                    <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                        <i class="ri-team-line fs-18"></i>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Matrix Kehadiran Generus</h5>
+                    <small class="text-muted">Laporan kehadiran per peserta berdasarkan tanggal kegiatan</small>
+                </div>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <button wire:click.prevent class="btn btn-soft-success rounded-pill px-3">

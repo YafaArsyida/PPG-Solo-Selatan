@@ -2,15 +2,15 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             {{-- HEADER --}}
-            <div class="modal-header border-0 pb-0 p-4">
+            <div class="modal-header border-bottom">
                 <div class="d-flex align-items-center gap-3">
                     <div class="avatar-sm">
                         <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
                             <i class="ri-hand-coin-line"></i>
-                        </div>
+                        </div>x
                     </div>
                     <div>
-                        <h5 class="fw-bold mb-1">Input Infaq</h5>
+                        <h5 class="fw-bold">Input Infaq</h5>
                         <small class="text-muted">Tambahkan nominal infaq kegiatan</small>
                     </div>
                 </div>

@@ -6,8 +6,8 @@
             <div>
                 <div class="d-flex align-items-center gap-3">
                     <div class="avatar-sm">
-                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
-                            <i class="ri-team-line">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                            <i class="ri-team-line fs-18">
                             </i>
                         </div>
                     </div>
@@ -15,7 +15,7 @@
                         <h5 class="fw-bold mb-1">
                             Administrasi Data Generasi Penerus
                         </h5>
-                        <small>
+                        <small class="text-muted">
                             Kelola data generus berdasarkan kelompok dan jenjang usia
                         </small>
                     </div>

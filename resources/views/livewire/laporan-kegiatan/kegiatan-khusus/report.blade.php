@@ -34,13 +34,20 @@
             <div class="col-xxl-12 col-lg-12">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                     <div class="card-header bg-white border-0 p-4">
-                        <div class="text-center">
-                            <h5 class="fw-bold mb-1 text-uppercase">
-                                {{ $kegiatan->nama_kegiatan }}
-                            </h5>
-                            <small class="text-muted">
-                                {{ $kegiatan->lokasi_final['tempat'] ?? '-' }}
-                            </small>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-xs flex-shrink-0">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                    <i class="ri-file-chart-line"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="fw-semibold mb-1 text-uppercase">
+                                    {{ $kegiatan->nama_kegiatan }}
+                                </h6>
+                                <small class="text-muted">
+                                    {{ $kegiatan->lokasi_final['tempat'] ?? '-' }}
+                                </small>
+                            </div>
                         </div>
                     </div>
                     <div class="card-body p-0">

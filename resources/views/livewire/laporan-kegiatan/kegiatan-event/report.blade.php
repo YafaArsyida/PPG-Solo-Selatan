@@ -13,7 +13,7 @@
                 <h5 class="fw-bold mb-1">
                     {{$kegiatan->nama_kegiatan ?? '-'}}
                 </h5>
-                <small>
+                <small class="text-muted">
                     Rekap kehadiran, izin, dan alfa peserta kegiatan generus
                 </small>
             </div>
@@ -30,7 +30,6 @@
             <div class="col-xxl-12 col-lg-12">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                     <div class="card-body">
-                        {{-- HEADER --}}
                         <div class="text-center mb-2">
                             <h5 class="fw-bold mb-1 text-uppercase">
                                 {{ $kegiatan->nama_kegiatan }}

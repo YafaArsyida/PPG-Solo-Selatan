@@ -1,214 +1,182 @@
 <div wire:ignore.self class="modal fade" id="ModalGenerusCreate" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
             {{-- HEADER --}}
-            <div class="modal-header border-0 pb-0 p-4">
+            <div class="modal-header border-bottom">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="avatar-sm">
-                        <div class="avatar-title bg-success-subtle text-success rounded-circle fs-20">
-                            <i class="ri-user-add-line">
-                            </i>
+                    <div class="avatar-sm flex-shrink-0">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                            <i class="ri-user-add-line fs-18"></i>
                         </div>
                     </div>
                     <div>
                         <h5 class="fw-bold mb-1">
                             Tambah Data Generus
                         </h5>
-                        <small>
-                            Tambahkan data generasi penerus ke dalam kelompok binaan
+                        <small class="text-muted">
+                            Tambahkan data generasi penerus ke dalam kelompok binaan.
                         </small>
                     </div>
                 </div>
-                <button type="button" class="btn btn-light btn-icon rounded-circle" data-bs-dismiss="modal">
-                    <i class="ri-close-line fs-18">
-                    </i>
+
+                <button type="button" class="btn btn-light btn-icon rounded-circle ms-auto"
+                    data-bs-dismiss="modal" aria-label="Tutup">
+                    <i class="ri-close-line fs-18"></i>
                 </button>
             </div>
+
             <form wire:submit.prevent="save" class="d-flex flex-column overflow-hidden">
+                {{-- BODY --}}
                 <div class="modal-body p-4">
+
                     {{-- INFORMASI UTAMA --}}
-                    <div class="mb-4">
+                    <div class="border rounded-4 p-3 mb-3">
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
-                                Informasi Utama
-                            </span>
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                    <i class="ri-information-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Informasi Utama</h6>
                         </div>
-                        <div class="row g-4">
+
+                        <div class="row g-3">
                             {{-- KELOMPOK --}}
                             <div class="col-lg-3">
                                 <label class="form-label fw-semibold">
-                                    Kelompok
-                                    <span class="text-danger">
-                                        *
-                                    </span>
+                                    Kelompok <span class="text-danger">*</span>
                                 </label>
                                 <select class="form-select" wire:model.defer="ms_kelompok_id">
-                                    <option value="">
-                                        -- Pilih Kelompok --
-                                    </option>
+                                    <option value="">-- Pilih Kelompok --</option>
                                     @foreach($listKelompok as $k)
-                                    <option value="{{ $k->ms_kelompok_id }}">
-                                        {{ $k->nama_kelompok }}
-                                    </option>
+                                        <option value="{{ $k->ms_kelompok_id }}">{{ $k->nama_kelompok }}</option>
                                     @endforeach
                                 </select>
                                 @error('ms_kelompok_id')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                             {{-- NAMA --}}
                             <div class="col-lg-5">
                                 <label class="form-label fw-semibold">
-                                    Nama Generus
-                                    <span class="text-danger">
-                                        *
-                                    </span>
+                                    Nama Generus <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" class="form-control" wire:model.defer="nama_generus"
                                     placeholder="Masukkan nama lengkap generus">
                                 @error('nama_generus')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                             {{-- TELEPON --}}
                             <div class="col-lg-4">
-                                <label class="form-label fw-semibold">
-                                    Nomor Telepon
-                                </label>
+                                <label class="form-label fw-semibold">Nomor Telepon</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light">
-                                        <i class="ri-smartphone-line">
-                                        </i>
+                                        <i class="ri-smartphone-line"></i>
                                     </span>
                                     <input type="text" class="form-control" wire:model.defer="nomor_telepon"
                                         placeholder="08xxxxxxxxxx">
                                 </div>
                                 @error('nomor_telepon')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                     </div>
+
                     {{-- DATA PRIBADI --}}
-                    <div class="mb-4">
+                    <div class="border rounded-4 p-3 mb-3">
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
-                                Data Pribadi
-                            </span>
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-success-subtle text-success rounded-circle">
+                                    <i class="ri-user-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Data Pribadi</h6>
                         </div>
-                        <div class="row g-4">
+
+                        <div class="row g-3">
                             {{-- TEMPAT LAHIR --}}
                             <div class="col-lg-5">
-                                <label class="form-label fw-semibold">
-                                    Tempat Lahir
-                                </label>
+                                <label class="form-label fw-semibold">Tempat Lahir</label>
                                 <input type="text" class="form-control" wire:model.defer="tempat_lahir"
                                     placeholder="Contoh : Jakarta">
                                 @error('tempat_lahir')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                             {{-- TANGGAL LAHIR --}}
                             <div class="col-lg-3">
                                 <label class="form-label fw-semibold">
-                                    Tanggal Lahir
-                                    <span class="text-danger">
-                                        *
-                                    </span>
+                                    Tanggal Lahir <span class="text-danger">*</span>
                                 </label>
                                 <input type="date" class="form-control" wire:model.defer="tanggal_lahir">
                                 @error('tanggal_lahir')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                             {{-- JENIS KELAMIN --}}
                             <div class="col-lg-4">
                                 <label class="form-label fw-semibold">
-                                    Jenis Kelamin
-                                    <span class="text-danger">
-                                        *
-                                    </span>
+                                    Jenis Kelamin <span class="text-danger">*</span>
                                 </label>
                                 <select class="form-select" wire:model.defer="jenis_kelamin">
-                                    <option value="">
-                                        -- Pilih Jenis Kelamin --
-                                    </option>
-                                    <option value="laki-laki">
-                                        Laki-laki
-                                    </option>
-                                    <option value="perempuan">
-                                        Perempuan
-                                    </option>
+                                    <option value="">-- Pilih Jenis Kelamin --</option>
+                                    <option value="laki-laki">Laki-laki</option>
+                                    <option value="perempuan">Perempuan</option>
                                 </select>
                                 @error('jenis_kelamin')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
+                                    <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                     </div>
-                    {{-- LOKASI --}}
-                    <div class="mb-4">
+
+                    {{-- INFORMASI LOKASI --}}
+                    <div class="border rounded-4 p-3 mb-3">
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">
-                                Informasi Lokasi
-                            </span>
-                        </div>
-                        <div class="row g-4">
-                            {{-- ALAMAT --}}
-                            <div class="col-lg-12">
-                                <label class="form-label fw-semibold">
-                                    Alamat
-                                </label>
-                                <textarea class="form-control" rows="3" wire:model.defer="alamat"
-                                    placeholder="Masukkan alamat tempat tinggal">
-                </textarea>
-                                @error('alamat')
-                                <small class="text-danger d-block mt-1">
-                                    {{ $message }}
-                                </small>
-                                @enderror
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-danger-subtle text-danger rounded-circle">
+                                    <i class="ri-map-pin-line"></i>
+                                </div>
                             </div>
+                            <h6 class="fw-semibold mb-0">Informasi Lokasi</h6>
                         </div>
+
+                        <label class="form-label fw-semibold">Alamat</label>
+                        <textarea class="form-control" rows="3" wire:model.defer="alamat"
+                            placeholder="Masukkan alamat tempat tinggal"></textarea>
+                        @error('alamat')
+                            <small class="text-danger d-block mt-1">{{ $message }}</small>
+                        @enderror
                     </div>
-                    {{-- DESKRIPSI --}}
-                    <div>
+
+                    {{-- CATATAN TAMBAHAN --}}
+                    <div class="border rounded-4 p-3">
                         <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">
-                                Catatan Tambahan
-                            </span>
+                            <div class="avatar-xs">
+                                <div class="avatar-title bg-warning-subtle text-warning rounded-circle">
+                                    <i class="ri-file-text-line"></i>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-0">Catatan Tambahan</h6>
                         </div>
-                        <div>
-                            <label class="form-label fw-semibold">
-                                Deskripsi
-                            </label>
-                            <textarea class="form-control" rows="4" wire:model.defer="deskripsi"
-                                placeholder="Tambahkan catatan tambahan jika diperlukan">
-              </textarea>
-                            @error('deskripsi')
-                            <small class="text-danger d-block mt-1">
-                                {{ $message }}
-                            </small>
-                            @enderror
-                        </div>
+
+                        <label class="form-label fw-semibold">Deskripsi</label>
+                        <textarea class="form-control" rows="4" wire:model.defer="deskripsi"
+                            placeholder="Tambahkan catatan tambahan jika diperlukan"></textarea>
+                        @error('deskripsi')
+                            <small class="text-danger d-block mt-1">{{ $message }}</small>
+                        @enderror
                     </div>
+
                 </div>
+
                 {{-- FOOTER --}}
                 <div class="modal-footer border-0 px-4 pb-4 pt-0">
                     <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
-                        <i class="ri-close-line me-1">
-                        </i>
+                        <i class="ri-close-line me-1"></i>
                         Tutup
                     </button>
                     <button type="submit" class="btn btn-primary rounded-pill px-4" wire:loading.attr="disabled"
@@ -224,6 +192,7 @@
                     </button>
                 </div>
             </form>
+
         </div>
     </div>
 </div>
