@@ -27,7 +27,7 @@
                                 <h5 class="fw-bold mb-1">
                                     Data Desa
                                 </h5>
-                                <small>
+                                <small class="text-muted">
                                     Kelola administrasi data Desa dan masjid
                                 </small>
                             </div>

@@ -38,80 +38,69 @@
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-nowrap table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr class="text-uppercase fw-semibold">
-                        <th width="60" class="text-center">No</th>
-                        <th>Informasi Desa</th>
-                        <th class="text-center" width="220">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($data as $index => $kat)
-                    <tr wire:key="desa-{{ $kat->ms_desa_id }}">
-                        {{-- NO --}}
-                        <td class="text-center">
-                            {{ $data->firstItem() + $index }}
-                        </td>
-                        {{-- INFORMASI --}}
-                        <td>
-                            <div class="fw-semibold mb-1">
-                                Desa {{ $kat->nama_desa }}
+        <div class="d-flex flex-column gap-3">
+            @forelse($data as $kat)
+                <div class="border rounded-4 p-3" wire:key="desa-{{ $kat->ms_desa_id }}">
+                    <div class="d-flex align-items-center gap-3">
+                        {{-- ICON --}}
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                <i class="ri-community-line fs-18"></i>
                             </div>
-                            <small class="text-muted">
+                        </div>
+
+                        {{-- INFORMASI --}}
+                        <div class="flex-grow-1" style="min-width: 0;">
+                            <h6 class="fw-semibold mb-1 text-truncate">
+                                Desa {{ $kat->nama_desa }}
+                            </h6>
+                            <small class="text-muted d-block text-truncate">
                                 <i class="ri-building-2-line me-1"></i>
                                 {{ $kat->nama_masjid ?? 'Masjid belum tersedia' }}
                             </small>
-                        </td>
+                        </div>
+
                         {{-- ACTION --}}
-                        <td>
-                            <div class="d-flex justify-content-center gap-2 flex-wrap">
-                                {{-- DETAIL --}}
-                                <a href="#ModalDetailDesa" data-bs-toggle="modal"
-                                    class="btn btn-soft-primary btn-sm rounded-pill px-3" title="Lihat detail desa"
-                                    wire:click.prevent="$emit('detailDesa', {{ $kat->ms_desa_id }})">
-                                    <i class="ri-eye-line me-1"></i>
-                                    Detail
-                                </a>
-                                {{-- EDIT --}}
-                                <a href="#ModalEditDesa" data-bs-toggle="modal"
-                                    class="btn btn-primary btn-sm rounded-pill px-3 text-white" title="Edit data desa"
-                                    wire:click.prevent="$emit('loadDataDesa', {{ $kat->ms_desa_id }})">
-                                    <i class="ri-pencil-line me-1"></i>
-                                    Edit
-                                </a>
-                                {{-- DELETE --}}
-                                <a href="#ModalDeleteDesa" data-bs-toggle="modal"
-                                    class="btn btn-soft-danger btn-sm rounded-pill px-3" title="Hapus data desa"
-                                    wire:click.prevent="$emit('DesaDelete', {{ $kat->ms_desa_id }})">
-                                    <i class="ri-delete-bin-5-line me-1"></i>
-                                    Hapus
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="3">
-                            <div class="text-center py-5">
-                                <div class="avatar-md mx-auto mb-3">
-                                    <div class="avatar-title bg-light text-muted rounded-circle">
-                                        <i class="ri-inbox-2-line fs-2"></i>
-                                    </div>
-                                </div>
-                                <h6 class="fw-semibold mb-1">
-                                    Data desa kosong
-                                </h6>
-                                <p class="text-muted mb-0 fs-13">
-                                    Belum ada data desa yang tersedia atau cocok dengan pencarian.
-                                </p>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                        <div class="d-flex gap-1 flex-shrink-0">
+                            <a href="#ModalDetailDesa" data-bs-toggle="modal"
+                                class="btn btn-soft-primary btn-sm rounded-pill px-3" title="Lihat detail desa"
+                                wire:click.prevent="$emit('detailDesa', {{ $kat->ms_desa_id }})">
+                                <i class="ri-eye-line me-1"></i>
+                                Detail
+                            </a>
+                            {{-- EDIT --}}
+                            <a href="#ModalEditDesa" data-bs-toggle="modal"
+                                class="btn btn-primary btn-sm rounded-pill px-3 text-white" title="Edit data desa"
+                                wire:click.prevent="$emit('loadDataDesa', {{ $kat->ms_desa_id }})">
+                                <i class="ri-pencil-line me-1"></i>
+                                Edit
+                            </a>
+                            {{-- DELETE --}}
+                            <a href="#ModalDeleteDesa" data-bs-toggle="modal"
+                                class="btn btn-soft-danger btn-sm rounded-pill px-3" title="Hapus data desa"
+                                wire:click.prevent="$emit('DesaDelete', {{ $kat->ms_desa_id }})">
+                                <i class="ri-delete-bin-5-line me-1"></i>
+                                Hapus
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                {{-- EMPTY STATE --}}
+                <div class="text-center py-5 px-3">
+                    <div class="avatar-md mx-auto mb-3">
+                        <div class="avatar-title bg-light text-muted rounded-circle fs-24">
+                            <i class="ri-inbox-2-line"></i>
+                        </div>
+                    </div>
+                    <h6 class="fw-semibold mb-1">
+                        Data desa kosong
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Belum ada data desa yang tersedia atau cocok dengan pencarian.
+                    </p>
+                </div>
+            @endforelse
         </div>
 
         {{-- PAGINATION --}}
