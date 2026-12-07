@@ -18,10 +18,19 @@
                 </small>
             </div>
         </div>
-        <button type="button" class="btn btn-light btn-icon rounded-circle shadow-none" data-bs-dismiss="offcanvas">
-            <i class="ri-close-line fs-18">
-            </i>
-        </button>
+        <div class="d-flex align-items-center gap-2">
+            @if($kegiatan)
+            <a href="{{ route('operasional.laporan-kegiatan.cetak-event', ['kegiatan' => $kegiatan->getKey()]) }}"
+                target="_blank" class="btn btn-danger rounded-pill px-3">
+                <i class="ri-printer-line me-1"></i>
+                Cetak PDF
+            </a>
+            @endif
+            <button type="button" class="btn btn-light btn-icon rounded-circle shadow-none" data-bs-dismiss="offcanvas">
+                <i class="ri-close-line fs-18">
+                </i>
+            </button>
+        </div>
     </div>
     {{-- BODY --}}
     <div class="offcanvas-body">

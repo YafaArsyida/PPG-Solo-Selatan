@@ -74,40 +74,6 @@ class GlobalReport extends Component
         ]);
     }
 
-    public function updatedStartDate()
-    {
-        $this->generateTableReport();
-
-        $this->dispatchBrowserEvent('alertify-success', [
-            'message' => 'Periode diperbarui',
-        ]);
-    }
-
-    public function updatedEndDate()
-    {
-        $this->generateTableReport();
-
-        $this->dispatchBrowserEvent('alertify-success', [
-            'message' => 'Periode diperbarui',
-        ]);
-    }
-
-    public function resetTanggal()
-    {
-        $tanggal = $this->kegiatan?->tanggal
-            ? Carbon::parse($this->kegiatan->tanggal)->format('Y-m-d')
-            : now()->format('Y-m-d');
-
-        $this->startDate = $tanggal;
-        $this->endDate = $tanggal;
-
-        $this->generateTableReport();
-
-        $this->dispatchBrowserEvent('alertify-success', [
-            'message' => 'Periode diperbarui',
-        ]);
-    }
-
     private function resetReport()
     {
         $this->laporanRows = [];
