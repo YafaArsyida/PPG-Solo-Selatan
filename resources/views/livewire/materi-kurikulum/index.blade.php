@@ -42,10 +42,16 @@
                 </div>
                 {{-- ACTION --}}
                 <div class="d-flex align-items-center gap-2 mt-3">
-                    <button type="button" wire:click="update" class="btn btn-primary rounded-pill px-4">
-                        <i class="ri-save-3-line me-1">
-                        </i>
-                        Simpan
+                    <button type="button" wire:click="update" class="btn btn-primary rounded-pill px-4"
+                        wire:loading.attr="disabled" wire:target="update">
+                        <span wire:loading.remove wire:target="update">
+                            <i class="ri-save-3-line me-1"></i>
+                            Simpan
+                        </span>
+                        <span wire:loading wire:target="update">
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                            Menyimpan...
+                        </span>
                     </button>
                     <button type="button" wire:click="cancelEdit" class="btn btn-light rounded-pill px-4">
                         <i class="ri-close-line me-1">
@@ -121,8 +127,14 @@
                                 </button>
                                 {{-- DELETE --}}
                                 <button type="button" class="btn btn-danger btn-sm w-100"
-                                    wire:click="delete({{ $item->ms_materi_kurikulum_id }})">
-                                    Ya
+                                    wire:click="delete({{ $item->ms_materi_kurikulum_id }})"
+                                    wire:loading.attr="disabled"
+                                    wire:target="delete({{ $item->ms_materi_kurikulum_id }})">
+                                    <span wire:loading.remove wire:target="delete({{ $item->ms_materi_kurikulum_id }})">Ya</span>
+                                    <span wire:loading wire:target="delete({{ $item->ms_materi_kurikulum_id }})">
+                                        <span class="spinner-border spinner-border-sm me-1"></span>
+                                        Menghapus...
+                                    </span>
                                 </button>
                             </div>
                         </div>
@@ -211,10 +223,16 @@
             </i>
             Tambah Form
         </button>
-        <button type="button" wire:click="save" class="btn btn-primary rounded-pill px-4">
-            <i class="ri-save-3-line me-1">
-            </i>
-            Simpan Materi
+        <button type="button" wire:click="save" class="btn btn-primary rounded-pill px-4"
+            wire:loading.attr="disabled" wire:target="save">
+            <span wire:loading.remove wire:target="save">
+                <i class="ri-save-3-line me-1"></i>
+                Simpan Materi
+            </span>
+            <span wire:loading wire:target="save">
+                <span class="spinner-border spinner-border-sm me-1"></span>
+                Menyimpan...
+            </span>
         </button>
     </div>
     @endif

@@ -123,8 +123,14 @@
                                                                 Tidak
                                                             </button>
                                                             <button type="button" class="btn btn-danger btn-sm w-100"
-                                                                wire:click="delete({{ $item->ms_penempatan_dapukan_id }})">
-                                                                Ya
+                                                                wire:click="delete({{ $item->ms_penempatan_dapukan_id }})"
+                                                                wire:loading.attr="disabled"
+                                                                wire:target="delete({{ $item->ms_penempatan_dapukan_id }})">
+                                                                <span wire:loading.remove wire:target="delete({{ $item->ms_penempatan_dapukan_id }})">Ya</span>
+                                                                <span wire:loading wire:target="delete({{ $item->ms_penempatan_dapukan_id }})">
+                                                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                                                    Menghapus...
+                                                                </span>
                                                             </button>
                                                         </div>
                                                     </div>
@@ -187,10 +193,15 @@
                                                 Batal
                                             </button>
                                             <button type="button" class="btn btn-primary rounded-pill px-4 text-white"
-                                                wire:click="update">
-                                                <i class="ri-save-line me-1">
-                                                </i>
-                                                Simpan Perubahan
+                                                wire:click="update" wire:loading.attr="disabled" wire:target="update">
+                                                <span wire:loading.remove wire:target="update">
+                                                    <i class="ri-save-line me-1"></i>
+                                                    Simpan Perubahan
+                                                </span>
+                                                <span wire:loading wire:target="update">
+                                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                                    Menyimpan...
+                                                </span>
                                             </button>
                                         </div>
                                     </div>
@@ -306,10 +317,16 @@
                         </i>
                         Tutup
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4">
-                        <i class="ri-save-3-line me-1">
-                        </i>
-                        Simpan Penempatan
+                    <button type="submit" class="btn btn-primary rounded-pill px-4"
+                        wire:loading.attr="disabled" wire:target="save">
+                        <span wire:loading.remove wire:target="save">
+                            <i class="ri-save-3-line me-1"></i>
+                            Simpan Penempatan
+                        </span>
+                        <span wire:loading wire:target="save">
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                            Menyimpan...
+                        </span>
                     </button>
                 </div>
             </form>

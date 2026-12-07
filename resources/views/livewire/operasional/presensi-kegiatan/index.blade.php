@@ -144,7 +144,19 @@
 
 
             {{-- TABLE --}}
-            <div class="table-responsive" style="max-height: 850px;">
+            <div class="position-relative">
+                <div wire:loading.flex
+                    wire:target="searchGenerus, kelompokGenerus, genderGenerus, selectedDesa, gotoPage, nextPage, previousPage"
+                    class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+                    style="z-index: 5;">
+                    <div class="text-center">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <div class="text-muted fs-13 mt-2">
+                            Memuat data...
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive" style="max-height: 850px;">
                 <table class="table align-middle table-hover mb-0">
 
                     <thead class="table-light sticky-top z-1">
@@ -313,6 +325,7 @@
                     </tbody>
 
                 </table>
+                </div>
             </div>
             <div class="mt-2">
                 {{ $this->listGenerus->links() }}

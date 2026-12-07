@@ -106,7 +106,18 @@
     </div>
     
     {{-- TABLE --}}
-    <div class="card-body">
+    <div class="card-body position-relative">
+        <div wire:loading.flex
+            wire:target="search, gender, ms_dapukan_id, gotoPage, nextPage, previousPage"
+            class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+            style="z-index: 5;">
+            <div class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <div class="text-muted fs-13 mt-2">
+                    Memuat data...
+                </div>
+            </div>
+        </div>
         <div class="table-responsive">
             <table id="Laporan" class="table table-hover align-middle table-nowrap mb-0">
                 <thead class="table-light">

@@ -94,9 +94,12 @@
                     </div>
                     <input type="date" class="form-control rounded-3" wire:model="endDate" value="{{ $endDate }}">
                     <button type="button" class="btn btn-soft-secondary btn-icon rounded-circle flex-shrink-0"
-                        wire:click="resetTanggal" title="Reset Tanggal">
-                        <i class="ri-refresh-line">
+                        wire:click="resetTanggal" wire:loading.attr="disabled" wire:target="resetTanggal"
+                        title="Reset Tanggal">
+                        <i class="ri-refresh-line" wire:loading.remove wire:target="resetTanggal">
                         </i>
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"
+                            wire:loading wire:target="resetTanggal"></span>
                     </button>
                 </div>
             </div>
@@ -104,7 +107,18 @@
     </div>
 
     {{-- TABLE --}}
-    <div class="card-body pt-3">
+    <div class="card-body pt-3 position-relative">
+        <div wire:loading.flex
+            wire:target="search, ms_kelompok_id, gender, startDate, endDate, resetTanggal, setParameterDesa, updateFilterKegiatan"
+            class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+            style="z-index: 5;">
+            <div class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <div class="text-muted fs-13 mt-2">
+                    Memuat data...
+                </div>
+            </div>
+        </div>
         <div class="table-responsive">
             <table id="AttendanceKehadiran" class="table table-hover align-middle table-nowrap mb-0">
                 <thead class="table-light text-center align-middle">

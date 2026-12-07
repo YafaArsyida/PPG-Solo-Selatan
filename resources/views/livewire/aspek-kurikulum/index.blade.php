@@ -1,4 +1,14 @@
-<div>
+<div class="position-relative">
+    <div wire:loading.flex
+        class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+        style="z-index: 5;">
+        <div class="text-center">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            <div class="text-muted fs-13 mt-2">
+                Memuat data...
+            </div>
+        </div>
+    </div>
     @forelse($this->data as $item)
     <div class="col-12">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">

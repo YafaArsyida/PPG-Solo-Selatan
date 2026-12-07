@@ -30,6 +30,8 @@
 
                 @livewire('laporan-kegiatan.kegiatan-event.report')
 
+                @livewire('laporan-kegiatan.kegiatan-event.global-report')
+
                 @livewire('laporan-kegiatan.kegiatan-rutin.report')
 
                 @livewire('laporan-kegiatan.kegiatan-khusus.report')

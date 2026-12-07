@@ -104,6 +104,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/operasional/laporan-kegiatan', [OperasionalKegiatanGenerus::class, 'kegiatan'])
             ->name('operasional.laporan-kegiatan');
 
+        Route::get('/operasional/laporan-kegiatan/cetak-global', [OperasionalKegiatanGenerus::class, 'cetakLaporanGlobal'])
+            ->name('operasional.laporan-kegiatan.cetak-global');
+
         Route::get('/operasional/laporan-kehadiran', [OperasionalKegiatanGenerus::class, 'kehadiran'])
             ->name('operasional.laporan-kehadiran');
 

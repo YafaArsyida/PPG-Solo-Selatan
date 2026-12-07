@@ -97,6 +97,7 @@
             {{-- CONTENT --}}
             <div class="bg-white position-relative">
                 <div wire:loading.flex
+                    wire:target="search, setActiveTab, setDesa, resetFilter"
                     class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
                     style="z-index: 5;">
                     <div class="text-center">

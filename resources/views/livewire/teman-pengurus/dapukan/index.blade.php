@@ -24,7 +24,18 @@
         </div>
     </div>
     {{-- TABLE CARD --}}
-    <div class="row mt-3">
+    <div class="row mt-3 position-relative">
+        <div wire:loading.flex
+            wire:target="search, gotoPage, nextPage, previousPage"
+            class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-white bg-opacity-75"
+            style="z-index: 5;">
+            <div class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <div class="text-muted fs-13 mt-2">
+                    Memuat data...
+                </div>
+            </div>
+        </div>
         {{-- TABLE --}}
         <div class="table-responsive">
             <table class="table align-middle mb-0">
