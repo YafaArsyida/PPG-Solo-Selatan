@@ -16,7 +16,7 @@
             </thead>
             <tbody>
                 @forelse($listGenerus as $row)
-                <tr wire:key="generus-{{ $row->ms_generus_id }}">
+                <tr wire:key="generus-{{ $activeTab ?? 'semua' }}-{{ $row->ms_generus_id }}">
                     <td class="text-center text-muted fw-semibold">
                         {{ ($listGenerus->currentPage() - 1) * $listGenerus->perPage() + $loop->iteration }}
                     </td>

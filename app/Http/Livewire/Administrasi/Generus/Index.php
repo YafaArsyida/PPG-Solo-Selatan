@@ -106,8 +106,10 @@ class Index extends Component
 
 
         // Search
-        if ($this->search) {
-            $query->where('nama_generus', 'like', '%' . $this->search . '%');
+        $search = trim((string) $this->search);
+
+        if ($search !== '') {
+            $query->where('nama_generus', 'like', '%' . $search . '%');
         }
 
         // Status

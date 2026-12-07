@@ -202,14 +202,18 @@
                 <div class="tab-content">
                     {{-- SEMUA GENERUS --}}
                     <div class="tab-pane fade {{ $activeTab === 'semua' ? 'show active' : '' }}" id="tabSemua" role="tabpanel">
+                        @if($activeTab === 'semua')
                         @include('livewire.administrasi.generus.data', ['listGenerus' => $allGenerus])
+                        @endif
                     </div>
         
                     {{-- PER KELOMPOK --}}
                     @foreach($kelompok as $grp)
                     <div class="tab-pane fade {{ $activeTab === 'kelompok-'.$grp->ms_kelompok_id ? 'show active' : '' }}"
                         id="tabKelompok{{ $grp->ms_kelompok_id }}" role="tabpanel">
+                        @if($activeTab === 'kelompok-'.$grp->ms_kelompok_id)
                         @include('livewire.administrasi.generus.data', ['listGenerus' => $allGenerus])
+                        @endif
                     </div>
                     @endforeach
                 </div>
