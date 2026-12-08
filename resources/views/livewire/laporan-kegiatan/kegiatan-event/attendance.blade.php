@@ -21,6 +21,17 @@
             </div>
             {{-- ACTION --}}
             <div class="d-flex gap-2 flex-wrap">
+                @if($ms_kegiatan_generus_id)
+                <a href="{{ route('operasional.laporan-kegiatan.cetak-kehadiran-event', [
+                    'kegiatan' => $ms_kegiatan_generus_id,
+                    'search' => $search,
+                    'gender' => $gender,
+                    'ms_kelompok_id' => $ms_kelompok_id,
+                ]) }}" target="_blank" class="btn btn-danger rounded-pill px-4">
+                    <i class="ri-file-pdf-line me-1"></i>
+                    Cetak PDF
+                </a>
+                @endif
                 <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#attendanceEvent">
                     <i class="ri-database-2-line me-1 text-secondary"></i>
                     Export Data
@@ -97,6 +108,10 @@
                 <tbody>
                     @forelse($presensi as $i => $row)
                     <tr>
+                        @php
+                            $attendance = $row->presensi_kegiatan_generus->first();
+                            $statusHadir = $attendance->status_hadir ?? 'alfa';
+                        @endphp
                         {{-- NO --}}
                         <td class="text-muted fw-semibold">
                             {{ $presensi->firstItem() + $i }}
@@ -106,20 +121,20 @@
                             <div class="d-flex align-items-center gap-3">
                                 <div class="avatar-xs flex-shrink-0">
                                     <div class="avatar-title 
-                                        {{ $row->ms_generus->jenis_kelamin == 'perempuan'
+                                        {{ $row->jenis_kelamin == 'perempuan'
                                         ? 'bg-danger-subtle text-danger'
                                         : 'bg-primary-subtle text-primary' 
                                         }} 
                                         rounded-circle fw-semibold">
-                                        {{ strtoupper(substr($row->ms_generus->nama_generus, 0, 1)) }}
+                                        {{ strtoupper(substr($row->nama_generus, 0, 1)) }}
                                     </div>
                                 </div>
                                 <div>
                                     <div class="fw-semibold">
-                                        {{ $row->ms_generus->nama_generus }}
+                                        {{ $row->nama_generus }}
                                     </div>
                                     <small class="text-muted">
-                                        {{ strtoupper($row->ms_generus->jenis_kelamin) }}
+                                        {{ strtoupper($row->jenis_kelamin) }}
                                     </small>
                                 </div>
                             </div>
@@ -127,30 +142,32 @@
                         {{-- KELOMPOK --}}
                         <td>
                             <div class="fw-semibold">
-                                Kelompok {{ $row->ms_generus->ms_kelompok->nama_kelompok ?? '-' }}
+                                Kelompok {{ $row->ms_kelompok->nama_kelompok ?? '-' }}
                             </div>
                         </td>
                         {{-- STATUS --}}
                         <td>
-                            @php $statusClass = match($row->status_hadir) { 'hadir' => 'primary',
+                            @php $statusClass = match($statusHadir) { 'hadir' => 'primary',
                             'izin' => 'danger', default => 'danger' }; @endphp
                             <div class="text-{{ $statusClass }} fw-semibold text-center">
-                                {{ ucfirst($row->status_hadir) }}
+                                {{ ucfirst($statusHadir) }}
                             </div>
                         </td>
                         {{-- VERIFIKASI --}}
                         <td class="text-center">
-                            {{ ucfirst($row->verifikasi ?? '-') }}
+                            {{ ucfirst($attendance->verifikasi ?? '-') }}
                         </td>
                         {{-- WAKTU --}}
                         <td> 
-                            @if($row->status_hadir === 'izin' || empty($row->waktu_hadir))
+                            @if(!$attendance)
+                                <div class="fw-semibold text-dark">Alfa</div>
+                            @elseif($statusHadir === 'izin' || empty($attendance->waktu_hadir))
                                 <div class="fw-semibold text-dark">Izin</div> 
                             @else 
                                 <div class="fw-semibold text-dark"> 
-                                    {{ $row->tanggal_presensi ? \App\Http\Controllers\HelperController::formatTanggalIndonesia($row->tanggal_presensi, 'd F Y') : '-' }}
+                                    {{ $attendance->tanggal_presensi ? \App\Http\Controllers\HelperController::formatTanggalIndonesia($attendance->tanggal_presensi, 'd F Y') : '-' }}
                                 </div>
-                                <small class="text-muted"> {{ \Carbon\Carbon::parse($row->waktu_hadir)->format('H:i') }} WIB </small> 
+                                <small class="text-muted"> {{ \Carbon\Carbon::parse($attendance->waktu_hadir)->format('H:i') }} WIB </small>
                             @endif 
                         </td>
                     </tr>
@@ -165,10 +182,10 @@
                                     </div>
                                 </div>
                                 <h6 class="fw-semibold mb-1">
-                                    Belum Ada Data Presensi
+                                    Belum Ada Data Generus
                                 </h6>
                                 <p class="text-muted mb-0 fs-13">
-                                    Data kehadiran generus akan tampil di sini
+                                    Belum ada generus yang sesuai dengan kegiatan dan filter
                                 </p>
                             </div>
                         </td>
@@ -194,7 +211,7 @@
                 <span class="fw-semibold">
                     {{ $presensi->total() }}
                 </span>
-                data presensi
+                data generus
             </div>
             <div>
                 {{ $presensi->links() }}

@@ -2,9 +2,9 @@
 
 namespace App\Http\Livewire\LaporanKegiatan\KegiatanEvent;
 
+use App\Models\Generus;
 use App\Models\KegiatanGenerus;
 use App\Models\Kelompok;
-use App\Models\PresensiKegiatanGenerus;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -101,35 +101,51 @@ class Attendance extends Component
 
     public function getPresensiProperty()
     {
-        return PresensiKegiatanGenerus::with([
-            'ms_generus.ms_kelompok.ms_desa'
-        ])
-            ->where('ms_kegiatan_generus_id', $this->ms_kegiatan_generus_id)
+        $kegiatan = KegiatanGenerus::find($this->ms_kegiatan_generus_id);
 
-            // 🔒 FIXED DESA
-            // ->whereHas('ms_generus.ms_kelompok', function ($q) {
-            //     $q->where('ms_desa_id', $this->ms_desa_id);
-            // })
+        if (!$kegiatan) {
+            return Generus::whereRaw('1 = 0')->paginate(50);
+        }
 
+        return $kegiatan->kehadiranPesertaQuery()
+            ->with([
+                'ms_kelompok.ms_desa',
+                'presensi_kegiatan_generus' => function ($q) {
+                    $q->where('ms_kegiatan_generus_id', $this->ms_kegiatan_generus_id)
+                        ->orderByDesc('waktu_hadir');
+                },
+            ])
             ->when($this->search, function ($q) {
-                $q->whereHas('ms_generus', function ($qq) {
-                    $qq->where('nama_generus', 'like', '%' . $this->search . '%');
-                });
+                $q->where('nama_generus', 'like', '%' . $this->search . '%');
             })
 
             ->when($this->gender, function ($q) {
-                $q->whereHas('ms_generus', function ($qq) {
-                    $qq->where('jenis_kelamin', $this->gender);
-                });
+                $q->where('jenis_kelamin', $this->gender);
             })
 
             ->when($this->ms_kelompok_id, function ($q) {
-                $q->whereHas('ms_generus', function ($qq) {
-                    $qq->where('ms_kelompok_id', $this->ms_kelompok_id);
-                });
+                $q->where('ms_kelompok_id', $this->ms_kelompok_id);
             })
 
-            ->orderBy('waktu_hadir', 'desc')
+            ->orderByRaw(
+                "CASE COALESCE((
+                    SELECT status_hadir
+                    FROM presensi_kegiatan_generus
+                    WHERE presensi_kegiatan_generus.ms_generus_id = ms_generus.ms_generus_id
+                        AND presensi_kegiatan_generus.ms_kegiatan_generus_id = ?
+                    ORDER BY presensi_kegiatan_generus.waktu_hadir DESC,
+                        presensi_kegiatan_generus.presensi_kegiatan_generus_id DESC
+                    LIMIT 1
+                ), 'alfa')
+                    WHEN 'hadir' THEN 1
+                    WHEN 'izin' THEN 2
+                    WHEN 'sakit' THEN 3
+                    WHEN 'alfa' THEN 4
+                    ELSE 3
+                END",
+                [$this->ms_kegiatan_generus_id]
+            )
+            ->orderBy('nama_generus')
             ->paginate(50);
     }
 
