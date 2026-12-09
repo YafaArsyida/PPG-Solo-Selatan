@@ -28,6 +28,7 @@
 
     <!-- alertifyjs default themes  Css -->
     <link href="{{asset('assets')}}/libs/alertifyjs/build/css/themes/default.min.css" rel="stylesheet" type="text/css" />
+    @livewireStyles
 </head>
 
 <body>
