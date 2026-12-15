@@ -21,6 +21,7 @@ class Attendance extends Component
 
     public $search = '';
     public $gender = '';
+    public $status = '';
 
     public $ms_kelompok_id = null;
 
@@ -43,6 +44,7 @@ class Attendance extends Component
         $this->ms_desa_id = $desaId;
         $this->scope = $scope;
         $this->ms_kelompok_id = null;
+        $this->status = '';
 
         // LIST KELOMPOK BERDASARKAN SCOPE
         if ($scope === 'daerah') {
@@ -102,6 +104,11 @@ class Attendance extends Component
         $this->resetPage();
     }
 
+    public function updatingStatus()
+    {
+        $this->resetPage();
+    }
+
     public function getPresensiProperty()
     {
         $kegiatan = $this->kegiatanModel();
@@ -110,9 +117,13 @@ class Attendance extends Component
             return Generus::whereRaw('1 = 0')->paginate(50);
         }
 
-        return app(LaporanKegiatanEventAttendanceService::class)
-            ->getListQuery($kegiatan, $this->attendanceFilters())
-            ->paginate(50);
+        $service = app(LaporanKegiatanEventAttendanceService::class);
+
+        $query = $this->status === 'alfa'
+            ? $service->getAlfaQuery($kegiatan, $this->attendanceFilters())
+            : $service->getListQuery($kegiatan, $this->attendanceFilters());
+
+        return $query->paginate(50);
     }
 
     public function getSummaryProperty()
@@ -123,7 +134,9 @@ class Attendance extends Component
             return [
                 'hadir' => 0,
                 'izin' => 0,
+                'alfa' => 0,
                 'total' => 0,
+                'target' => 0,
             ];
         }
 

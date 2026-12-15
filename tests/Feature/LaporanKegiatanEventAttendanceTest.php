@@ -150,10 +150,79 @@ class LaporanKegiatanEventAttendanceTest extends TestCase
         $global = $globalService->getData($kegiatanId);
 
         $this->assertSame(0, $summary['total']);
+        $this->assertSame(3, $summary['alfa']);
+        $this->assertSame(3, $summary['target']);
         $this->assertSame(3, $global['grandTotal']['jumlah']);
         $this->assertSame(0, $global['grandTotal']['hadir']);
         $this->assertSame(0, $global['grandTotal']['izin']);
         $this->assertSame(0.0, $global['grandTotal']['p_hadir']);
+    }
+
+    public function test_alfa_list_only_contains_target_generus_without_attendance(): void
+    {
+        [$kegiatanId, $kelompokA, $kelompokB] = $this->createEvent('remaja');
+
+        $targetIds = [];
+
+        for ($i = 1; $i <= 30; $i++) {
+            $targetIds[] = $this->createGenerus(
+                $i <= 15 ? $kelompokA : $kelompokB,
+                '2000-01-01',
+                $i % 2 === 0 ? 'perempuan' : 'laki-laki'
+            );
+        }
+
+        $outsideIds = [];
+
+        for ($i = 1; $i <= 6; $i++) {
+            $outsideIds[] = $this->createGenerus(
+                $i <= 3 ? $kelompokA : $kelompokB,
+                '2018-01-01',
+                $i % 2 === 0 ? 'perempuan' : 'laki-laki'
+            );
+        }
+
+        foreach (array_slice($targetIds, 0, 20) as $generusId) {
+            $this->createPresensi($kegiatanId, $generusId, 'hadir');
+        }
+
+        foreach (array_slice($targetIds, 20, 2) as $generusId) {
+            $this->createPresensi($kegiatanId, $generusId, 'izin');
+        }
+
+        foreach (array_slice($outsideIds, 0, 5) as $generusId) {
+            $this->createPresensi($kegiatanId, $generusId, 'hadir');
+        }
+
+        $this->createPresensi($kegiatanId, $outsideIds[5], 'izin');
+
+        $kegiatan = KegiatanGenerus::findOrFail($kegiatanId);
+        $service = app(LaporanKegiatanEventAttendanceService::class);
+
+        $alfa = $service->getAlfa($kegiatan);
+        $alfaIds = $alfa->pluck('ms_generus_id')->all();
+        $expectedAlfa = array_slice($targetIds, 22);
+
+        $this->assertCount(8, $alfa);
+        $this->assertEqualsCanonicalizing($expectedAlfa, $alfaIds);
+        $this->assertEmpty(array_intersect($alfaIds, $outsideIds));
+
+        $summary = $service->getSummary($kegiatan);
+        $this->assertSame(8, $summary['alfa']);
+        $this->assertSame(30, $summary['target']);
+
+        $this->assertCount(
+            8,
+            $service->getAlfa($kegiatan, ['ms_kelompok_id' => $kelompokB])
+        );
+        $this->assertCount(
+            0,
+            $service->getAlfa($kegiatan, ['ms_kelompok_id' => $kelompokA])
+        );
+        $this->assertSame(
+            0,
+            $service->getSummary($kegiatan, ['ms_kelompok_id' => $kelompokA])['alfa']
+        );
     }
 
     private function createEvent(string $jenjang): array

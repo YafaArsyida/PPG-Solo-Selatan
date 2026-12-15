@@ -4,6 +4,7 @@ namespace App\Services\Reports;
 
 use App\Models\KegiatanGenerus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class LaporanKegiatanEventAttendanceService
 {
@@ -42,16 +43,65 @@ class LaporanKegiatanEventAttendanceService
 
         $total = (clone $base)->count();
 
+        $target = $this->applyFilters($this->targetQuery($kegiatan), $filters);
+        $targetTotal = (clone $target)->count();
+
+        $hadirTarget = (clone $target)
+            ->whereHas('presensi_kegiatan_generus', function ($query) use ($kegiatan) {
+                $query->where('ms_kegiatan_generus_id', $kegiatan->getKey())
+                    ->where('status_hadir', 'hadir');
+            })
+            ->count();
+
+        $izinTarget = (clone $target)
+            ->whereHas('presensi_kegiatan_generus', function ($query) use ($kegiatan) {
+                $query->where('ms_kegiatan_generus_id', $kegiatan->getKey())
+                    ->where('status_hadir', 'izin');
+            })
+            ->count();
+
+        $alfa = max(0, $targetTotal - $hadirTarget - $izinTarget);
+
         return [
             'hadir' => $hadir,
             'izin' => $izin,
+            'alfa' => $alfa,
             'total' => $total,
+            'target' => $targetTotal,
         ];
+    }
+
+    public function getAlfaQuery(KegiatanGenerus $kegiatan, array $filters = []): Builder
+    {
+        return $this->applyFilters($this->targetQuery($kegiatan), $filters)
+            ->whereDoesntHave('presensi_kegiatan_generus', function ($query) use ($kegiatan) {
+                $query->where('ms_kegiatan_generus_id', $kegiatan->getKey())
+                    ->whereIn('status_hadir', ['hadir', 'izin']);
+            })
+            ->with([
+                'ms_kelompok.ms_desa',
+                'presensi_kegiatan_generus' => function ($query) use ($kegiatan) {
+                    $query->where('ms_kegiatan_generus_id', $kegiatan->getKey())
+                        ->orderByDesc('waktu_hadir')
+                        ->orderByDesc('presensi_kegiatan_generus_id');
+                },
+            ])
+            ->orderBy('nama_generus');
+    }
+
+    public function getAlfa(KegiatanGenerus $kegiatan, array $filters = []): Collection
+    {
+        return $this->getAlfaQuery($kegiatan, $filters)->get();
     }
 
     private function baseQuery(KegiatanGenerus $kegiatan): Builder
     {
         return $kegiatan->realisasiPesertaQuery();
+    }
+
+    private function targetQuery(KegiatanGenerus $kegiatan): Builder
+    {
+        return $kegiatan->targetPesertaQuery();
     }
 
     private function applyFilters(Builder $query, array $filters): Builder

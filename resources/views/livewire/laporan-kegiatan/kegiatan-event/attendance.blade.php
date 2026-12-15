@@ -27,6 +27,9 @@
                 <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">
                     Izin: {{ $summary['izin'] }}
                 </span>
+                <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">
+                    Alfa: {{ $summary['alfa'] }}
+                </span>
                 <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
                     Total: {{ $summary['total'] }}
                 </span>
@@ -36,6 +39,7 @@
                     'search' => $search,
                     'gender' => $gender,
                     'ms_kelompok_id' => $ms_kelompok_id,
+                    'status' => $status,
                 ]) }}" target="_blank" class="btn btn-danger rounded-pill px-4">
                     <i class="ri-file-pdf-line me-1"></i>
                     Cetak PDF
@@ -52,7 +56,7 @@
     <div class="card-body border-top bg-light-subtle">
         <div class="row g-3 align-items-end">
             {{-- SEARCH --}}
-            <div class="col-xxl-6 col-lg-6">
+            <div class="col-xxl-4 col-lg-4">
                 <label class="form-label fw-semibold">
                     Cari Nama Generus
                 </label>
@@ -80,7 +84,7 @@
                 </select>
             </div>
             {{-- GENDER --}}
-            <div class="col-xxl-3 col-lg-3 col-sm-6">
+            <div class="col-xxl-2 col-lg-2 col-sm-6">
                 <label class="form-label fw-semibold">
                     Gender
                 </label>
@@ -93,6 +97,20 @@
                     </option>
                     <option value="perempuan">
                         Perempuan
+                    </option>
+                </select>
+            </div>
+            {{-- STATUS --}}
+            <div class="col-xxl-3 col-lg-3 col-sm-6">
+                <label class="form-label fw-semibold">
+                    Status
+                </label>
+                <select class="form-select rounded-3" wire:model="status">
+                    <option value="">
+                        Semua Status
+                    </option>
+                    <option value="alfa">
+                        Alfa Saja (Target Belum Hadir)
                     </option>
                 </select>
             </div>

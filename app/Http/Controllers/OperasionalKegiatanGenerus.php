@@ -67,6 +67,7 @@ class OperasionalKegiatanGenerus extends Controller
             'search' => ['nullable', 'string', 'max:150'],
             'gender' => ['nullable', 'in:laki-laki,perempuan'],
             'ms_kelompok_id' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:hadir,izin,alfa'],
         ]);
 
         $kegiatan = KegiatanGenerusModel::find((int) $validated['kegiatan']);
@@ -78,9 +79,11 @@ class OperasionalKegiatanGenerus extends Controller
             'ms_kelompok_id' => $validated['ms_kelompok_id'] ?? null,
         ];
 
-        $generus = $attendanceService
-            ->getListQuery($kegiatan, $filters)
-            ->get();
+        $status = $validated['status'] ?? null;
+
+        $generus = $status === 'alfa'
+            ? $attendanceService->getAlfaQuery($kegiatan, $filters)->get()
+            : $attendanceService->getListQuery($kegiatan, $filters)->get();
 
         $summary = $attendanceService->getSummary($kegiatan, $filters);
 
@@ -95,6 +98,7 @@ class OperasionalKegiatanGenerus extends Controller
             'search' => $validated['search'] ?? null,
             'gender' => $validated['gender'] ?? null,
             'namaKelompokFilter' => $namaKelompokFilter,
+            'status' => $status,
             'dicetakPada' => now()->format('d/m/Y H:i'),
         ])
             ->setPaper('a4', 'landscape')

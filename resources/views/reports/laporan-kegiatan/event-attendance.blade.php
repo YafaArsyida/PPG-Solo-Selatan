@@ -106,15 +106,17 @@
     <div class="summary">
         Total: <strong>{{ $summary['total'] }}</strong> |
         Hadir: <strong>{{ $summary['hadir'] }}</strong> |
-        Izin: <strong>{{ $summary['izin'] }}</strong>
+        Izin: <strong>{{ $summary['izin'] }}</strong> |
+        Alfa: <strong>{{ $summary['alfa'] }}</strong>
     </div>
 
-    @if($search || $gender || $namaKelompokFilter)
+    @if($search || $gender || $namaKelompokFilter || ($status ?? null))
         <div class="filters">
             Filter:
             {{ $search ? 'Nama: ' . $search : '' }}
             {{ $gender ? ' | Gender: ' . ucfirst($gender) : '' }}
             {{ $namaKelompokFilter ? ' | Kelompok: ' . $namaKelompokFilter : '' }}
+            {{ ($status ?? null) ? ' | Status: ' . ucfirst($status) : '' }}
         </div>
     @endif
 
