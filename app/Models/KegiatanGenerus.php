@@ -193,6 +193,14 @@ class KegiatanGenerus extends Model
         return $query;
     }
 
+    public function realisasiPesertaQuery()
+    {
+        return Generus::query()
+            ->whereHas('presensi_kegiatan_generus', function ($query) {
+                $query->where('ms_kegiatan_generus_id', $this->getKey());
+            });
+    }
+
     public function kehadiranPesertaQuery()
     {
         $query = Generus::query()

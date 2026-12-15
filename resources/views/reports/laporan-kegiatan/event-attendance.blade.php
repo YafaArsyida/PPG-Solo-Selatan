@@ -37,6 +37,15 @@
             margin-bottom: 10px;
         }
 
+        .summary {
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+
+        .summary strong {
+            color: #111827;
+        }
+
         .records {
             border-collapse: collapse;
             width: 100%;
@@ -93,6 +102,12 @@
             </td>
         </tr>
     </table>
+
+    <div class="summary">
+        Total: <strong>{{ $summary['total'] }}</strong> |
+        Hadir: <strong>{{ $summary['hadir'] }}</strong> |
+        Izin: <strong>{{ $summary['izin'] }}</strong>
+    </div>
 
     @if($search || $gender || $namaKelompokFilter)
         <div class="filters">

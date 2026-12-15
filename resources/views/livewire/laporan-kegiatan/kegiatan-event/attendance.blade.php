@@ -20,7 +20,16 @@
                 </div>
             </div>
             {{-- ACTION --}}
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                    Hadir: {{ $summary['hadir'] }}
+                </span>
+                <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">
+                    Izin: {{ $summary['izin'] }}
+                </span>
+                <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+                    Total: {{ $summary['total'] }}
+                </span>
                 @if($ms_kegiatan_generus_id)
                 <a href="{{ route('operasional.laporan-kegiatan.cetak-kehadiran-event', [
                     'kegiatan' => $ms_kegiatan_generus_id,
