@@ -37,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
             $restrictedNamespaces = [
                 'App\\Http\\Livewire\\TemanPengurus\\' => ['SUPERADMIN', 'ADMIN'],
+                'App\\Http\\Livewire\\GenerusPortal\\' => ['GENERUS'],
                 'App\\Http\\Livewire\\Administrasi\\' => ['SUPERADMIN', 'ADMIN'],
                 'App\\Http\\Livewire\\AspekKurikulum\\' => ['SUPERADMIN', 'ADMIN'],
                 'App\\Http\\Livewire\\JenjangKurikulum\\' => ['SUPERADMIN', 'ADMIN'],

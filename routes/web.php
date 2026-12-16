@@ -37,6 +37,10 @@ Route::get('/', function () {
     // Jika sudah login → arahkan sesuai role
     $user = auth()->user();
 
+    if ($user->isGenerus()) {
+        return redirect()->route('generus.dashboard');
+    }
+
     // if ($user->peran === 'kantin') {
     //     return redirect()->route('smartCanteen.dashboard');
     // }
@@ -66,7 +70,15 @@ Route::get('/operasional/presensi-kegiatan/{token}',  [OperasionalKegiatanGeneru
 Route::get('/monitoring/kegiatan-generus',  [MonitoringGenerus::class, 'kegiatanGenerus'])->name('monitoring.kegiatan-generus');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard.index')
+        ->middleware('peran:SUPERADMIN,ADMIN');
+
+    Route::middleware(['peran:GENERUS'])->prefix('generus')->name('generus.')->group(function () {
+        Route::get('/dashboard', function () {
+            return response('Portal Generus', 200);
+        })->name('dashboard');
+    });
 
     Route::middleware(['peran:SUPERADMIN,ADMIN'])->group(function () {
         // NOTULA
@@ -154,7 +166,9 @@ Route::middleware(['auth'])->group(function () {
     // });
 
     // sistem
-    Route::get('/sistem/profil-pengguna',  [SistemController::class, 'profil_pengguna'])->name('sistem.profil-pengguna');
+    Route::get('/sistem/profil-pengguna',  [SistemController::class, 'profil_pengguna'])
+        ->name('sistem.profil-pengguna')
+        ->middleware('peran:SUPERADMIN,ADMIN');
 
     Route::middleware(['peran:SUPERADMIN'])->group(function () {
         Route::get('/sistem/akses-pengguna',  [SistemController::class, 'akses_pengguna'])->name('sistem.akses-pengguna');

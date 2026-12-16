@@ -34,10 +34,13 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'nama',
+        'username',
         'email',
         'telepon',
         'password',
         'peran',
+        'ms_generus_id',
+        'is_active',
         'current_session',
     ];
 
@@ -59,12 +62,28 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'is_active' => 'boolean',
     ];
 
 
     public function isSuperAdmin(): bool
     {
         return $this->peran === 'SUPERADMIN';
+    }
+
+    public function isGenerus(): bool
+    {
+        return $this->peran === 'GENERUS';
+    }
+
+    public function generus()
+    {
+        return $this->belongsTo(Generus::class, 'ms_generus_id', 'ms_generus_id');
+    }
+
+    public function hasGenerusAccount(): bool
+    {
+        return !is_null($this->ms_generus_id);
     }
 
     public function isAdmin(): bool

@@ -22,14 +22,36 @@ class LoginController extends Controller
 
     public function authenticate(Request $request)
     {
+        $identifier = trim((string) ($request->input('email') ?: $request->input('login')));
+        $request->merge(['email' => $identifier]);
+
         $credentials = $request->validate([
             'email' => ['required'],
             'password' => ['required'],
         ]);
-        // dd($credentials);
 
-        if (Auth::attempt($credentials)) {
+        $password = $credentials['password'];
+
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $attempt = [
+                'email' => $identifier,
+                'password' => $password,
+            ];
+        } else {
+            $attempt = [
+                'username' => strtoupper($identifier),
+                'password' => $password,
+            ];
+        }
+
+        if (Auth::attempt($attempt)) {
             $user = Auth::user();
+
+            if (!$user->is_active) {
+                Auth::logout();
+
+                return back()->with('loginError', 'Akun Anda tidak aktif.');
+            }
 
             // Hapus sesi lama jika ada
             $sessionId = session()->getId();
@@ -43,6 +65,10 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             // Redirect sesuai peran
+            if ($user->peran === 'GENERUS') {
+                return redirect()->route('generus.dashboard');
+            }
+
             if ($user->peran === 'kantin') {
                 return redirect()->route('smartCanteen.dashboard');
             }
