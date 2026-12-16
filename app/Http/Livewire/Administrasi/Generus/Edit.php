@@ -133,8 +133,8 @@ class Edit extends Component
 
         try {
 
-            Generus::where('ms_generus_id', $this->generusId)
-                ->update($validated);
+            $generus = Generus::findOrFail($this->generusId);
+            $generus->update($validated);
 
             DB::commit();
 

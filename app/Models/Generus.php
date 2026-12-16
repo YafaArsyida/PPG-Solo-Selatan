@@ -44,6 +44,11 @@ class Generus extends Model
         ];
     }
 
+    public function setNamaGenerusAttribute($value): void
+    {
+        $this->attributes['nama_generus'] = mb_strtoupper((string) $value);
+    }
+
     public function getUsiaAttribute(): ?int
     {
         return $this->tanggal_lahir

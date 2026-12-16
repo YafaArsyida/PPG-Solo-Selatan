@@ -22,6 +22,11 @@ class Kelompok extends Model
         'deskripsi',
     ];
 
+    public function setNamaKelompokAttribute($value): void
+    {
+        $this->attributes['nama_kelompok'] = mb_strtoupper((string) $value);
+    }
+
     public function ms_generus()
     {
         return $this->hasMany(Generus::class, 'ms_kelompok_id', 'ms_kelompok_id');
