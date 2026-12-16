@@ -79,7 +79,15 @@
                         <i class="mdi mdi-calendar-check-outline"></i>
                         <span>Kegiatan Generus</span>
                     </a>
-                </li>     
+                </li>
+                {{-- Akun Generus --}}
+                <li class="nav-item">
+                    <a class="nav-link menu-link {{ request()->routeIs('administrasi.akun-generus') ? 'active' : '' }}"
+                        href="{{ route('administrasi.akun-generus') }}">
+                        <i class="mdi mdi-shield-account-outline"></i>
+                        <span>Akun Generus</span>
+                    </a>
+                </li>
                 @endcan
                 @can('view-operasional')
                 <li class="menu-title"><span data-key="t-menu">Operasional</span></li>

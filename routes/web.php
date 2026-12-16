@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AkunGenerus;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DesaKelompok;
 use App\Http\Controllers\GenerasiPenerus;
@@ -112,6 +113,9 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/administrasi/kegiatan-generus', [KegiatanGenerus::class, 'index'])
             ->name('administrasi.kegiatan-generus');
+
+        Route::get('/administrasi/akun-generus', [AkunGenerus::class, 'index'])
+            ->name('administrasi.akun-generus');
 
         Route::get('/operasional/laporan-kegiatan', [OperasionalKegiatanGenerus::class, 'kegiatan'])
             ->name('operasional.laporan-kegiatan');

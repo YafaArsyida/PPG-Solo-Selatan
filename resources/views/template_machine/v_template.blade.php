@@ -224,6 +224,14 @@
         // end notif
 
         // modal
+        window.addEventListener('show-modal', (event) => {
+            let modalId = event.detail.modalId;
+            let modal = document.getElementById(modalId);
+            if (modal) {
+                bootstrap.Modal.getOrCreateInstance(modal).show();
+            }
+        });
+
         window.addEventListener('hide-modal', (event) => {
             let modalId = event.detail.modalId;
             let modal = document.getElementById(modalId);
