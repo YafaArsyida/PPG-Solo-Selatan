@@ -11,6 +11,7 @@ use App\Models\Generus;
 use App\Models\Kelompok;
 use App\Models\User;
 use App\Services\GenerusAccountService;
+use App\Services\UsernameGenerator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -250,7 +251,13 @@ class AkunGenerusPhase2Test extends TestCase
         $generus1 = $this->makeGenerus($kelompok, 'Generus Service 1');
         $generus2 = $this->makeGenerus($kelompok, 'Generus Service 2');
 
-        $this->makeAccount($generus1, 'GNR0001');
+        $sequence = (int) (DB::table('ms_sequence')
+            ->where('name', UsernameGenerator::SEQUENCE_NAME)
+            ->value('value') ?? 0);
+        $usedUsername = UsernameGenerator::format($sequence + 1);
+        $expectedUsername = UsernameGenerator::format($sequence + 2);
+
+        $this->makeAccount($generus1, $usedUsername);
 
         $service = app(GenerusAccountService::class);
 
@@ -260,7 +267,8 @@ class AkunGenerusPhase2Test extends TestCase
         ]);
 
         $this->assertCount(1, $credentials);
-        $this->assertNotSame('GNR0001', $credentials[0]['username']);
+        $this->assertNotSame($usedUsername, $credentials[0]['username']);
+        $this->assertSame($expectedUsername, $credentials[0]['username']);
         $this->assertSame($generus2->ms_generus_id, $credentials[0]['ms_generus_id']);
 
         $again = $service->generateForGenerusIds([

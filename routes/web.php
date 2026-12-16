@@ -4,6 +4,7 @@ use App\Http\Controllers\AkunGenerus;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DesaKelompok;
 use App\Http\Controllers\GenerasiPenerus;
+use App\Http\Controllers\GenerusPortalController;
 use App\Http\Controllers\KegiatanGenerus;
 use App\Http\Controllers\KurikulumKBM;
 use App\Http\Controllers\LoginController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\TemanPengurus\DesaKelompok as TemanPengurusDesaKelompok
 use App\Http\Controllers\TemanPengurus\KegiatanPengurus;
 use App\Http\Controllers\TemanPengurus\OperasionalKegiatanPengurus;
 use App\Http\Controllers\TemanPengurus\Pengurus;
+use App\Http\Middleware\EnsureGenerusPortalAccess;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -75,10 +77,25 @@ Route::middleware(['auth'])->group(function () {
         ->name('dashboard.index')
         ->middleware('peran:SUPERADMIN,ADMIN');
 
-    Route::middleware(['peran:GENERUS'])->prefix('generus')->name('generus.')->group(function () {
-        Route::get('/dashboard', function () {
-            return response('Portal Generus', 200);
-        })->name('dashboard');
+    Route::middleware(['peran:GENERUS', EnsureGenerusPortalAccess::class])->prefix('generus')->name('generus.')->group(function () {
+        Route::get('/dashboard', [GenerusPortalController::class, 'dashboard'])
+            ->name('dashboard');
+
+        Route::get('/riwayat', [GenerusPortalController::class, 'riwayat'])
+            ->name('riwayat');
+
+        Route::get('/riwayat/{presensi}', [GenerusPortalController::class, 'riwayatDetail'])
+            ->whereNumber('presensi')
+            ->name('riwayat.detail');
+
+        Route::get('/profil', [GenerusPortalController::class, 'profil'])
+            ->name('profil');
+
+        Route::get('/scan', [GenerusPortalController::class, 'scan'])
+            ->name('scan');
+
+        Route::get('/akun-tidak-valid', [GenerusPortalController::class, 'akunTidakValid'])
+            ->name('akun-tidak-valid');
     });
 
     Route::middleware(['peran:SUPERADMIN,ADMIN'])->group(function () {

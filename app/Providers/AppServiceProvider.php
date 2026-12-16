@@ -92,6 +92,15 @@ class AppServiceProvider extends ServiceProvider
                 403,
                 'Anda tidak memiliki akses ke modul ini.'
             );
+
+            if (str_starts_with($class, 'App\\Http\\Livewire\\GenerusPortal\\')) {
+                abort_unless((bool) $user->is_active, 403, 'Akun Anda tidak aktif.');
+                abort_unless(
+                    $user->generus()->exists(),
+                    403,
+                    'Akun belum terhubung ke data Generus.'
+                );
+            }
         };
 
         Livewire::listen('component.boot', $guard);
