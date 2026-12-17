@@ -340,7 +340,7 @@
                     @php
                         $nama = $absen->ms_generus->nama_generus ?? '-';
                         $kelompok = $absen->ms_generus->ms_kelompok->nama_kelompok ?? '-';
-                        $verifikasi = $absen->verifikasi === 'kartu' ? 'Kartu' : 'Manual';
+                        $verifikasi = ucfirst($absen->verifikasi ?? 'manual');
                     @endphp
 
                     <div class="px-4 py-3 border-bottom">

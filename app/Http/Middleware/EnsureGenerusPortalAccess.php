@@ -12,13 +12,42 @@ class EnsureGenerusPortalAccess
     {
         $user = $request->user();
 
-        abort_unless($user && $user->isGenerus(), 403, 'Akses portal hanya untuk Generus.');
-        abort_unless((bool) $user->is_active, 403, 'Akun Anda tidak aktif.');
+        if (! $user || ! $user->isGenerus()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 'forbidden',
+                    'message' => 'Akses portal hanya untuk Generus.',
+                ], 403);
+            }
+
+            abort(403, 'Akses portal hanya untuk Generus.');
+        }
+
+        if (! (bool) $user->is_active) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 'inactive_account',
+                    'message' => 'Akun Anda tidak aktif.',
+                ], 403);
+            }
+
+            abort(403, 'Akun Anda tidak aktif.');
+        }
 
         $hasGenerus = $user->generus()->exists();
         $isInvalidPage = $request->routeIs('generus.akun-tidak-valid');
 
         if (! $hasGenerus && ! $isInvalidPage) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 'no_generus',
+                    'message' => 'Akun belum terhubung ke data Generus.',
+                ], 403);
+            }
+
             return redirect()->route('generus.akun-tidak-valid');
         }
 

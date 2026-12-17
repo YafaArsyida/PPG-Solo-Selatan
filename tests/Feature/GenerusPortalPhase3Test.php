@@ -273,16 +273,19 @@ class GenerusPortalPhase3Test extends TestCase
             ->assertSee('Sambung');
     }
 
-    public function test_scan_menampilkan_placeholder_tanpa_fitur_kamera(): void
+    public function test_scan_menampilkan_scanner_qr_lokal(): void
     {
         [, , , $user] = $this->portalUser('Generus Scan');
 
         $this->actingAs($user)
             ->get(route('generus.scan'))
             ->assertOk()
-            ->assertSee('Segera Hadir')
-            ->assertSee('Pemindaian QR belum tersedia')
-            ->assertDontSee('getUserMedia');
+            ->assertSee('Scan Presensi')
+            ->assertSee('qr-scanner-app')
+            ->assertSee('assets/js/html5-qrcode.min.js')
+            ->assertSee('assets/js/generus-qr-scanner.js')
+            ->assertDontSee('Segera Hadir')
+            ->assertDontSee('Pemindaian QR belum tersedia');
     }
 
     public function test_akun_nonaktif_ditolak_di_route_dan_komponen(): void
