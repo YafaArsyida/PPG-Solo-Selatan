@@ -1,5 +1,6 @@
 @extends('template_machine.v_template')
 @section('content')
+<script src="{{ asset('assets/js/qrcode.min.js') }}?v=1.0.0" data-qr-kegiatan-library="1"></script>
 <div class="page-content">
     <div class="container-fluid" style="max-width: 100%">
         <!-- start page title -->         
@@ -34,6 +35,4 @@
         </div>
     </div>
 </div>
-
-<script src="{{ asset('assets/js/qrcode.min.js') }}"></script>
 @endsection

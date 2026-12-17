@@ -57,14 +57,29 @@ Jangan menjalankan `php artisan route:cache` pada aplikasi ini karena `routes/we
 ### 3.1 Prasyarat
 
 - Backup database sebelum perubahan skema.
-- Deploy kode dan asset lokal terlebih dahulu.
+- Deploy kode dan asset lokal terlebih dahulu, atau gunakan maintenance mode agar aplikasi tidak melayani request saat skema belum lengkap:
+  ```bash
+  php artisan down --retry=60
+  ```
 - Pastikan file berikut ada dan dapat diakses publik:
   - `public/assets/js/html5-qrcode.min.js`
   - `public/assets/js/qrcode.min.js`
   - `public/assets/js/generus-qr-scanner.js`
 - Jangan menjalankan `php artisan migrate` global. Repositori memiliki migration lama modul lain yang belum sinkron dan di luar scope Presensi QR.
 
-### 3.2 Backup
+### 3.2 Daftar migration baru
+
+Ada **5 migration baru** di repo: 4 migration akun/portal Generus (`2026_12_16_*`) dan 1 migration enum QR (`2026_12_17_*`). Jalankan hanya yang belum tercatat `Ran` di database live.
+
+| File | Perubahan |
+|---|---|
+| `2026_12_16_000001_create_ms_sequence_table.php` | Membuat `ms_sequence` dan seed nilai awal dari username `GNR...` yang sudah ada |
+| `2026_12_16_000002_add_username_and_generus_id_to_ms_pengguna.php` | Menambah `username` (nullable, unique), `ms_generus_id` (nullable, unique, FK ke `ms_generus`), membuat `email` nullable bila masih `NOT NULL`, dan sinkronisasi sequence |
+| `2026_12_16_000003_add_is_active_to_ms_pengguna.php` | Menambah `is_active TINYINT(1) NOT NULL DEFAULT 1`; akun lama otomatis aktif |
+| `2026_12_16_000004_extend_peran_enum_generus.php` | Memperluas enum `peran` dengan nilai `GENERUS` |
+| `2026_12_17_000001_extend_verifikasi_enum_qr.php` | Memperluas enum `verifikasi` dengan nilai `qr` |
+
+### 3.3 Backup
 
 Contoh (sesuaikan path dan kredensial dengan server):
 
@@ -72,51 +87,121 @@ Contoh (sesuaikan path dan kredensial dengan server):
 mysqldump -u root ppgsragenkota > C:\backup\ppgsragenkota_sebelum_qr_YYYYMMDD_HHMMSS.sql
 ```
 
-Simpan backup di lokasi aman di luar web root. Untuk restore:
+Di server Linux produksi, gunakan opsi yang konsisten:
+
+```bash
+mysqldump --single-transaction --routines --triggers --default-character-set=utf8mb4 \
+  -u USER -p NAMA_DB > /path/backup/db_sebelum_migration_YYYYMMDD_HHMMSS.sql
+```
+
+Simpan backup di lokasi aman di luar web root dan pastikan ukuran file tidak nol. Untuk restore lokal (sesuaikan path):
 
 ```powershell
 cmd /c "mysql -u root ppgsragenkota < C:\backup\ppgsragenkota_sebelum_qr_YYYYMMDD_HHMMSS.sql"
 ```
 
-### 3.3 Cek skema sebelum migration
+### 3.4 Cek skema sebelum migration
 
 ```sql
-SELECT COLUMN_TYPE
+-- Engine tabel: FK membutuhkan InnoDB
+SELECT TABLE_NAME, ENGINE
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME IN ('ms_pengguna', 'ms_generus', 'presensi_kegiatan_generus');
+
+-- Kolom dan tipe aktual yang relevan
+SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
 FROM information_schema.COLUMNS
-WHERE TABLE_SCHEMA = 'ppgsragenkota'
-  AND TABLE_NAME = 'presensi_kegiatan_generus'
-  AND COLUMN_NAME = 'verifikasi';
+WHERE TABLE_SCHEMA = DATABASE()
+  AND (
+    (TABLE_NAME = 'ms_pengguna' AND COLUMN_NAME IN ('peran', 'nama', 'email', 'username', 'ms_generus_id', 'is_active'))
+    OR (TABLE_NAME = 'ms_generus' AND COLUMN_NAME = 'ms_generus_id')
+    OR (TABLE_NAME = 'presensi_kegiatan_generus' AND COLUMN_NAME = 'verifikasi')
+  )
+ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+-- Nilai enum yang sudah ada harus tetap valid
+SELECT peran, COUNT(*) AS jumlah FROM ms_pengguna GROUP BY peran;
+SELECT verifikasi, COUNT(*) AS jumlah FROM presensi_kegiatan_generus GROUP BY verifikasi;
+
+-- Cek duplikasi/orphan hanya jika kolom username atau ms_generus_id sudah ada
+SELECT username, COUNT(*) AS jumlah
+FROM ms_pengguna
+WHERE username IS NOT NULL
+GROUP BY username
+HAVING COUNT(*) > 1;
+
+SELECT ms_generus_id, COUNT(*) AS jumlah
+FROM ms_pengguna
+WHERE ms_generus_id IS NOT NULL
+GROUP BY ms_generus_id
+HAVING COUNT(*) > 1;
+
+SELECT p.ms_pengguna_id, p.ms_generus_id
+FROM ms_pengguna p
+LEFT JOIN ms_generus g ON g.ms_generus_id = p.ms_generus_id
+WHERE p.ms_generus_id IS NOT NULL AND g.ms_generus_id IS NULL;
 
 SHOW INDEX FROM presensi_kegiatan_generus;
 ```
 
-Nilai enum yang benar setelah implementasi adalah:
+Prasyarat penting:
 
-```text
-enum('manual','kartu','qr')
-```
+- `ms_pengguna` dan `ms_generus` harus InnoDB; `ms_generus.ms_generus_id` harus `BIGINT UNSIGNED`.
+- `ms_pengguna.email` diharapkan `VARCHAR(255)` bila masih `NOT NULL`, karena migration akan mengubahnya menjadi nullable tanpa mengubah tipe.
+- Semua nilai `peran` existing harus termasuk `SUPERADMIN`, `ADMIN`, atau `USER` (atau sudah `GENERUS`).
+- Semua nilai `verifikasi` existing harus termasuk `manual` atau `kartu` (atau sudah `qr`).
+- Nilai enum yang benar setelah implementasi:
+  ```text
+  ms_pengguna.peran: enum('SUPERADMIN','ADMIN','USER','GENERUS')
+  presensi_kegiatan_generus.verifikasi: enum('manual','kartu','qr')
+  ```
+- Unique index `(ms_kegiatan_generus_id, ms_generus_id, tanggal_presensi)` harus tetap ada.
 
-Unique index `(ms_kegiatan_generus_id, ms_generus_id, tanggal_presensi)` harus tetap ada.
+### 3.5 Jalankan migration bertarget
 
-### 3.4 Jalankan migration bertarget
-
-Hanya jika kolom `verifikasi` belum memuat `qr`:
+Aktifkan maintenance mode, lalu jalankan **satu per satu** sesuai urutan berikut. Hentikan dan perbaiki penyebabnya bila ada error sebelum melanjutkan file berikutnya.
 
 ```bash
+php artisan migrate --path=database/migrations/2026_12_16_000001_create_ms_sequence_table.php --force
+php artisan migrate --path=database/migrations/2026_12_16_000002_add_username_and_generus_id_to_ms_pengguna.php --force
+php artisan migrate --path=database/migrations/2026_12_16_000003_add_is_active_to_ms_pengguna.php --force
+php artisan migrate --path=database/migrations/2026_12_16_000004_extend_peran_enum_generus.php --force
 php artisan migrate --path=database/migrations/2026_12_17_000001_extend_verifikasi_enum_qr.php --force
 ```
 
 Catatan penting:
 
-- Migration bersifat guarded: jika `qr` sudah ada di enum, migration tidak mengubah ulang enum.
-- `--pretend` tidak dapat diandalkan untuk migration ini karena guard membaca `information_schema` dan query tersebut tidak dieksekusi pada mode pretend. Gunakan backup, jalankan bertarget, lalu verifikasi skema aktual.
-- Alter enum dapat mengunci tabel; jalankan di maintenance window/staging lebih dahulu.
-- `down()` menolak rollback jika sudah ada baris `verifikasi = 'qr'`. Jangan melakukan rollback destruktif setelah QR dipakai. Jika perlu kembali ke skema lama, pulihkan dari backup.
+- Cek `php artisan migrate:status` lebih dahulu; jangan jalankan ulang file yang sudah `Ran`.
+- Jika `verifikasi` sudah memuat `qr`, file `2026_12_17_000001` boleh dilewati; migration tersebut guarded dan akan no-op.
+- Migration bersifat guarded untuk kolom/index/FK/enum. Jika migration gagal di tengah jalan, perbaiki penyebabnya lalu jalankan ulang file yang sama; bagian yang sudah ada akan dilewati.
+- `--pretend` tidak dapat diandalkan karena guard membaca `information_schema` dan query tersebut tidak dieksekusi pada mode pretend. Gunakan backup, jalankan bertarget, lalu verifikasi skema aktual.
+- Alter enum/FK dapat mengunci tabel; jalankan di maintenance window/staging lebih dahulu.
+- `down()` pada migration `peran`, `verifikasi`, dan `email` menolak rollback bila sudah ada data `GENERUS`, presensi `qr`, atau email `NULL`. Jangan melakukan rollback destruktif setelah fitur dipakai; pulihkan dari backup bila perlu kembali ke skema lama.
 - Jangan mengubah data presensi lama (`manual`/`kartu`) saat deployment.
 
-### 3.5 Verifikasi pasca-migration
+### 3.6 Verifikasi pasca-migration
 
 ```sql
+SHOW COLUMNS FROM ms_pengguna;
+SHOW COLUMNS FROM presensi_kegiatan_generus;
+SHOW INDEX FROM ms_pengguna;
+SHOW CREATE TABLE ms_pengguna;
+
+SELECT COLUMN_TYPE
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME = 'ms_pengguna'
+  AND COLUMN_NAME IN ('peran', 'username', 'ms_generus_id', 'is_active');
+
+SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE
+FROM information_schema.TABLE_CONSTRAINTS
+WHERE CONSTRAINT_SCHEMA = DATABASE()
+  AND TABLE_NAME = 'ms_pengguna'
+  AND CONSTRAINT_NAME = 'ms_pengguna_ms_generus_id_fk';
+
+SELECT * FROM ms_sequence WHERE name = 'generus_username';
+
 SELECT verifikasi, COUNT(*) AS jumlah
 FROM presensi_kegiatan_generus
 GROUP BY verifikasi;
@@ -126,7 +211,16 @@ FROM presensi_kegiatan_generus
 WHERE tanggal_presensi IS NULL;
 ```
 
-Pastikan enum sudah benar, unique index utuh, dan jumlah data lama tidak berubah.
+Pastikan enum, kolom, unique index, foreign key, dan sequence sudah benar; jumlah data lama tidak berubah. Setelah itu:
+
+```bash
+php artisan up
+php artisan config:clear
+php artisan view:clear
+php artisan view:cache
+```
+
+Jika produksi memakai cache konfigurasi, jalankan `php artisan config:cache` setelah `config:clear`; jangan menjalankan `route:cache`. Uji login admin lama, buat/siapkan akun Generus, lalu uji satu presensi QR di staging atau perangkat nyata sebelum diumumkan ke peserta.
 
 ## 4. Manajemen akun Generus
 

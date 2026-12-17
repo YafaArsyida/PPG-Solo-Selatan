@@ -75,9 +75,8 @@ Fakta aktual saat audit:
 
 Migration:
 
-- File: `database/migrations/2026_12_17_000001_extend_verifikasi_enum_qr.php`.
-- Backup sebelum migration: `C:\Users\yafae\AppData\Local\Temp\opencode\ppgsragenkota_before_qr_enum_20261217_101421.sql`.
-- Migration dijalankan bertarget dengan `--path` setelah backup; enum terverifikasi memuat `qr`.
+- Migration baru di repo ada 5: empat migration akun/portal Generus `2026_12_16_000001` sampai `2026_12_16_000004` (tabel `ms_sequence`, kolom `username`/`ms_generus_id`/`is_active`, dan enum peran `GENERUS`) serta `database/migrations/2026_12_17_000001_extend_verifikasi_enum_qr.php`.
+- Di DB lokal kelimanya sudah dijalankan bertarget dengan `--path`; backup sebelum enum QR: `C:\Users\yafae\AppData\Local\Temp\opencode\ppgsragenkota_before_qr_enum_20261217_101421.sql`. Untuk live, ikuti daftar dan urutan lengkap di `docs/panduan-operasional-presensi-qr.md` bagian 3.
 - Guard migration membaca `information_schema`; karena itu `--pretend` tidak cocok untuk migration ini. Prosedur operasional menggunakan backup, eksekusi bertarget, dan verifikasi aktual.
 - `migrate:status` masih menunjukkan migration lama/modul lain `Pending`; tidak dijalankan dan tidak boleh dijalankan global.
 
@@ -193,7 +192,7 @@ Checklist lengkap ada di `docs/panduan-operasional-presensi-qr.md`. Ringkasan st
 - **Validasi waktu hanya level tanggal.** Mengikuti perilaku existing; jendela jam kedatangan dapat ditambahkan di fase lanjutan bila disepakati.
 - **Unique index memuat kolom nullable `tanggal_presensi`.** QR selalu mengisi tanggal; data lama null tanggal = 0. Perbaikan NOT NULL sebaiknya dilakukan dengan migration terpisah setelah audit data.
 - **Tidak ada FK eksplisit pada tabel presensi.** Validasi aplikasi dan transaksi menjadi pengaman utama; evaluasi FK di perubahan skema terpisah.
-- **Migration repo belum sinkron.** Jangan jalankan migrate global; selalu gunakan `--path` untuk migration QR dan siapkan backup.
+- **Migration repo belum sinkron.** Jangan jalankan migrate global; selalu gunakan `--path` untuk 5 migration baru (4 akun/portal Generus + 1 enum QR) dan siapkan backup.
 - **`--pretend` tidak cocok untuk migration guarded.** Gunakan prosedur backup → migrate bertarget → verifikasi enum/index.
 - **Baseline `ExampleTest` gagal.** Perilaku redirect `/` sudah sesuai desain autentikasi; test lama dapat diselaraskan terpisah jika diinginkan.
 - **Perangkat/browser nyata belum diuji dalam sesi ini.** Wajib diuji pada checklist go-live, terutama HTTPS dan izin kamera Android/iOS.

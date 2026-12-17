@@ -685,12 +685,54 @@
                 });
         };
 
+        window.loadQrKegiatanLibrary = function() {
+            if (typeof window.QRCode !== 'undefined') {
+                return Promise.resolve();
+            }
+
+            if (window.__qrKegiatanLibraryPromise) {
+                return window.__qrKegiatanLibraryPromise;
+            }
+
+            window.__qrKegiatanLibraryPromise = new Promise(function(resolve, reject) {
+                var script = document.createElement('script');
+                script.src = @js(asset('assets/js/qrcode.min.js') . '?v=1.0.0');
+                script.async = true;
+                script.setAttribute('data-qr-kegiatan-library', '1');
+                script.onload = function() {
+                    if (typeof window.QRCode === 'undefined') {
+                        reject(new Error('Pustaka QR tidak tersedia setelah dimuat.'));
+                        return;
+                    }
+                    resolve();
+                };
+                script.onerror = function() {
+                    reject(new Error('Gagal memuat pustaka QR.'));
+                };
+                document.head.appendChild(script);
+            }).catch(function(error) {
+                window.__qrKegiatanLibraryPromise = null;
+                throw error;
+            });
+
+            return window.__qrKegiatanLibraryPromise;
+        };
+
         window.renderKegiatanQr = function(url) {
             if (!url) {
                 return;
             }
 
             window.__qrKegiatanUrl = url;
+
+            var setMessage = function(message, className) {
+                ['qr-kegiatan-preview', 'qr-kegiatan-large'].forEach(function(id) {
+                    var el = document.getElementById(id);
+                    if (el) {
+                        el.innerHTML = '<div class="' + className + ' p-3">' + message + '</div>';
+                    }
+                });
+            };
 
             var renderInto = function(id, size) {
                 var el = document.getElementById(id);
@@ -700,23 +742,38 @@
 
                 el.innerHTML = '';
 
-                if (typeof QRCode === 'undefined') {
-                    el.innerHTML = '<div class="text-danger small p-3">Pustaka QR belum termuat.</div>';
-                    return;
+                try {
+                    new window.QRCode(el, {
+                        text: url,
+                        width: size,
+                        height: size,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: window.QRCode.CorrectLevel.M
+                    });
+                } catch (error) {
+                    console.error('Gagal membuat QR kegiatan:', error);
+                    el.innerHTML = '<div class="text-danger small p-3">QR gagal dibuat. Silakan muat ulang halaman.</div>';
                 }
-
-                new QRCode(el, {
-                    text: url,
-                    width: size,
-                    height: size,
-                    colorDark: '#000000',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
             };
 
-            renderInto('qr-kegiatan-preview', 200);
-            renderInto('qr-kegiatan-large', 340);
+            var renderAll = function() {
+                renderInto('qr-kegiatan-preview', 200);
+                renderInto('qr-kegiatan-large', 340);
+            };
+
+            if (typeof window.QRCode !== 'undefined') {
+                renderAll();
+                return;
+            }
+
+            setMessage('Memuat pustaka QR...', 'text-muted small');
+            window.loadQrKegiatanLibrary()
+                .then(renderAll)
+                .catch(function(error) {
+                    console.error('Gagal memuat pustaka QR kegiatan:', error);
+                    setMessage('Pustaka QR belum termuat. Muat ulang halaman.', 'text-danger small');
+                });
         };
 
         window.openQrKegiatanFullscreen = function() {

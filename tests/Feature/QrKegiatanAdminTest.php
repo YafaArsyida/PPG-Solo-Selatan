@@ -278,4 +278,22 @@ class QrKegiatanAdminTest extends TestCase
             ->get('/generus/scan/kegiatan?token='.urlencode($token))
             ->assertOk();
     }
+
+    public function test_halaman_admin_memuat_pustaka_qr_lokal_dengan_fallback(): void
+    {
+        $admin = $this->makeAdmin('ADMIN');
+
+        $response = $this->actingAs($admin)
+            ->get(route('administrasi.kegiatan-generus'));
+
+        $response->assertOk()
+            ->assertSee('assets/js/qrcode.min.js', false)
+            ->assertSee('loadQrKegiatanLibrary', false)
+            ->assertSee('Pustaka QR belum termuat', false);
+
+        $response->assertSeeInOrder([
+            'assets/js/qrcode.min.js',
+            'window.loadQrKegiatanLibrary',
+        ], false);
+    }
 }
