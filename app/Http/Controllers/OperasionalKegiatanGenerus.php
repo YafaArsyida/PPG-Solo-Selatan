@@ -134,7 +134,28 @@ class OperasionalKegiatanGenerus extends Controller
     public function manual($token)
     {
         return view('OPERASIONAL.presensi-kegiatan.v_index', [
-            'token' => $token
+            'token' => $token,
+            'kegiatanId' => null,
+            'editMode' => false,
+        ]);
+    }
+
+    public function editPresensi($kegiatan)
+    {
+        $this->ensureKegiatanManageable($kegiatan);
+
+        $model = KegiatanGenerusModel::findOrFail($kegiatan);
+
+        abort_unless(
+            $model->status === 'selesai',
+            403,
+            'Edit presensi hanya tersedia untuk kegiatan yang sudah ditutup.'
+        );
+
+        return view('OPERASIONAL.presensi-kegiatan.v_index', [
+            'token' => null,
+            'kegiatanId' => $model->ms_kegiatan_generus_id,
+            'editMode' => true,
         ]);
     }
 }

@@ -9,7 +9,7 @@
                 <div class="col-lg-8 col-sm-6">
                     <div>
                         {{-- SCOPE --}}
-                        <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
                             <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
                                 <i class="ri-map-pin-user-line me-1"></i>
 
@@ -21,6 +21,13 @@
                                     Kelompok {{ $kegiatan->ms_kelompok->nama_kelompok ?? '-' }}
                                 @endif
                             </span>
+
+                            @if ($editMode)
+                                <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">
+                                    <i class="ri-pencil-line me-1"></i>
+                                    Edit Presensi
+                                </span>
+                            @endif
                         </div>
 
                         {{-- NAMA KEGIATAN --}}
@@ -73,6 +80,23 @@
 
             {{-- FILTER --}}
             <div class="border-top border-bottom bg-light-subtle py-3">
+                @if ($editMode && $kegiatan->tipe_kegiatan === 'khusus' && !empty($listTanggalKhusus))
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tanggal Pertemuan</label>
+                        <select class="form-select rounded-3" wire:model="tanggalPresensi">
+                            @foreach ($listTanggalKhusus as $tgl)
+                                <option value="{{ $tgl }}">
+                                    {{ \App\Http\Controllers\HelperController::formatTanggalIndonesia($tgl, 'd F Y') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @elseif ($editMode && $kegiatan->tipe_kegiatan === 'rutin')
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tanggal Pertemuan</label>
+                        <input type="date" class="form-control rounded-3" wire:model="tanggalPresensi">
+                    </div>
+                @endif
                 <div class="row g-3 align-items-end">
 
                     {{-- SEARCH --}}
