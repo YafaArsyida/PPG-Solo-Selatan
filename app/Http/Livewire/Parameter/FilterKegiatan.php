@@ -2,11 +2,13 @@
 
 namespace App\Http\Livewire\Parameter;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kelompok;
 use Livewire\Component;
 
 class FilterKegiatan extends Component
 {
+    use AuthorizesDataScope;
     public $ms_desa_id = null;
 
     public $scope = '';
@@ -28,6 +30,8 @@ class FilterKegiatan extends Component
 
     public function setParameterDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->ms_desa_id = $desaId;
         $this->selectedKelompok = [];
         $this->loadKelompok();
@@ -41,7 +45,9 @@ class FilterKegiatan extends Component
             return;
         }
 
-        $this->listKelompok = Kelompok::query()
+        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        $this->listKelompok = $this->accessibleKelompokQuery()
             ->where('ms_desa_id', $this->ms_desa_id)
             ->orderBy('nama_kelompok')
             ->get();

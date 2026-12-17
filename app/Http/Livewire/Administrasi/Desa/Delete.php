@@ -19,7 +19,7 @@ class Delete extends Component
 
     public function loadData($id)
     {
-        $this->ensureDesaAccessible($id);
+        $this->ensureCanDeleteDesa($id);
 
         $this->desaId = $id;
     }
@@ -28,7 +28,7 @@ class Delete extends Component
     {
         if (!$this->desaId) return;
 
-        $this->ensureDesaAccessible($this->desaId);
+        $this->ensureCanDeleteDesa($this->desaId);
 
         // Cek apakah desa dipakai kelompok
         $used = Kelompok::where('ms_desa_id', $this->desaId)->exists();

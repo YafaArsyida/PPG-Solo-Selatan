@@ -1,7 +1,8 @@
 <div>
+    @php $isSuperAdmin = auth()->user()?->isSuperAdmin(); @endphp
     <div wire:ignore.self class="modal fade" id="ModalEditPengguna" tabindex="-1"
         aria-labelledby="ModalEditPenggunaLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-dialog {{ $isSuperAdmin ? 'modal-xl' : 'modal-md' }} modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg overflow-hidden rounded-4">
                 {{-- HEADER --}}
                 <div class="modal-header border-0 pb-0 p-4">
@@ -14,10 +15,10 @@
                         </div>
                         <div>
                             <h5 class="fw-bold mb-1">
-                                Edit Pengguna
+                                {{ $isSuperAdmin ? 'Edit Pengguna' : 'Edit Profil' }}
                             </h5>
                             <small>
-                                Perbarui informasi pengguna, role, dan hak akses sistem
+                                {{ $isSuperAdmin ? 'Perbarui informasi pengguna, role, dan hak akses sistem' : 'Perbarui informasi akun dan password Anda' }}
                             </small>
                         </div>
                     </div>
@@ -30,9 +31,7 @@
                 <form wire:submit.prevent="updatePengguna">
                     <div class="modal-body bg-light-subtle">
                         <div class="row g-4">
-                            {{-- ===================================== --}} {{-- LEFT SIDE --}} {{--
-                            ===================================== --}}
-                            <div class="col-xl-4">
+                            <div class="{{ $isSuperAdmin ? 'col-xl-4' : 'col-12' }}">
                                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                                     {{-- HEADER --}}
                                     <div class="bg-primary bg-gradient p-4 text-center">
@@ -143,8 +142,7 @@
                                     </div>
                                 </div>
                             </div>
-                            {{-- ===================================== --}} {{-- RIGHT SIDE --}} {{--
-                            ===================================== --}}
+                            @if($isSuperAdmin)
                             <div class="col-xl-8">
                                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                                     {{-- HEADER --}}
@@ -326,6 +324,7 @@
                                     </div>
                                 </div>
                             </div>
+                            @endif
                         </div>
                     </div>
                     {{-- FOOTER --}}

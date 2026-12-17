@@ -29,20 +29,21 @@
                     </i>
                     Master Desa
                 </button>
+                @if(auth()->user()->canCreateKelompok())
                 <button type="button" class="btn btn-success rounded-pill px-4" data-bs-toggle="modal"
                     data-bs-target="#ModalKelompokCreate" wire:click="$emit('KelompokCreate')">
                     <i class="ri-add-line me-1">
                     </i>
                     Tambah Kelompok
                 </button>
+                @endif
             </div>
         </div>
     </div>
     {{-- FILTER --}}
     <div class="card-body border-top border-bottom bg-light-subtle">
         <div class="row g-3 align-items-end">
-            {{-- SEARCH --}}
-            <div class="col-xxl-10 col-lg-10">
+            <div class="{{ auth()->user()->canCreateDesa() ? 'col-xxl-10 col-lg-10' : 'col-12' }}">
                 <label class="form-label fw-semibold">
                     Pencarian Kelompok
                 </label>
@@ -53,7 +54,7 @@
                     </i>
                 </div>
             </div>
-            {{-- MASTER DESA --}}
+            @if(auth()->user()->canCreateDesa())
             <div class="col-xxl-2 col-lg-2">
                 <button type="button" class="btn btn-primary border w-100 rounded-pill" data-bs-toggle="modal"
                     data-bs-target="#ModalDesaCreate" wire:click="$emit('DesaCreate')">
@@ -62,6 +63,7 @@
                     Tambah Desa
                 </button>
             </div>
+            @endif
         </div>
     </div>
     {{-- TABS --}}

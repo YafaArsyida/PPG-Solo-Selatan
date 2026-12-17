@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\LaporanKegiatan\KegiatanEvent;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use App\Models\KegiatanGenerus;
 use App\Services\Reports\LaporanKegiatanGlobalReportService;
@@ -10,6 +11,7 @@ use Livewire\Component;
 
 class GlobalReport extends Component
 {
+    use AuthorizesDataScope;
     public $kegiatan;
     public $kegiatanId;
     public $ms_desa_id;
@@ -44,6 +46,9 @@ class GlobalReport extends Component
 
     public function loadReport($kegiatanId, $desaId = null)
     {
+        $this->ensureKegiatanAccessible($kegiatanId);
+        $this->ensureDesaAccessible($desaId);
+
         $this->resetReport();
 
         $this->kegiatanId = $kegiatanId;
@@ -111,7 +116,8 @@ class GlobalReport extends Component
             ->getData(
                 (int) $this->kegiatanId,
                 $this->startDate,
-                $this->endDate
+                $this->endDate,
+                $this->accessibleKelompokIds()
             );
 
         $this->laporanRows = $data['rows'];

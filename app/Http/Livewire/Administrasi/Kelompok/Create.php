@@ -23,6 +23,8 @@ class Create extends Component
 
     public function KelompokCreate()
     {
+        $this->ensureCanCreateKelompok();
+
         $this->resetInput();
         $this->emitSelf('render');
     }
@@ -62,14 +64,14 @@ class Create extends Component
 
     public function updatedMsDesaId()
     {
-        $this->ensureDesaAccessible($this->ms_desa_id);
+        $this->ensureCanCreateKelompok($this->ms_desa_id);
     }
 
     public function save()
     {
-        $validatedData = $this->validate();
+        $this->ensureCanCreateKelompok($this->ms_desa_id);
 
-        $this->ensureDesaAccessible($this->ms_desa_id);
+        $validatedData = $this->validate();
 
         DB::beginTransaction();
 

@@ -54,9 +54,10 @@ class RingkasanKegiatanHariIni extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
-        $this->listKegiatan = KegiatanGenerus::query()
-            ->where('ms_desa_id', $this->selectedDesa)
-            // ->whereDate('tanggal', Carbon::today())
+        $query = KegiatanGenerus::query();
+        $this->applyAccessibleKegiatanVisibility($query, $this->selectedDesa);
+
+        $this->listKegiatan = $query
             ->whereBetween('tanggal', [
                 now()->startOfMonth(),
                 now()->endOfMonth()
@@ -77,11 +78,24 @@ class RingkasanKegiatanHariIni extends Component
         $kegiatan = KegiatanGenerus::find($this->selectedKegiatan);
 
         abort_unless(
-            $kegiatan && (int) $kegiatan->ms_desa_id === (int) $this->selectedDesa,
+            $kegiatan && (
+                $kegiatan->scope === 'daerah'
+                || (int) $kegiatan->ms_desa_id === (int) $this->selectedDesa
+            ),
             403
         );
 
-        $query = PresensiKegiatanGenerus::where('ms_kegiatan_generus_id', $this->selectedKegiatan);
+        $kelompokIds = $this->accessibleKelompokIds($this->selectedDesa);
+
+        if (empty($kelompokIds)) {
+            $this->resetSummary();
+            return;
+        }
+
+        $query = PresensiKegiatanGenerus::where('ms_kegiatan_generus_id', $this->selectedKegiatan)
+            ->whereHas('ms_generus', function ($q) use ($kelompokIds) {
+                $q->whereIn('ms_kelompok_id', $kelompokIds);
+            });
 
         $this->hadir = (clone $query)->where('status_hadir', 'hadir')->count();
         $this->izin = (clone $query)->where('status_hadir', 'izin')->count();

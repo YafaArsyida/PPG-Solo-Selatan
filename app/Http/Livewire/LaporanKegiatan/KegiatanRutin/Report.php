@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\LaporanKegiatan\KegiatanRutin;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus;
 use App\Models\Kelompok;
 use App\Models\PresensiKegiatanGenerus;
@@ -11,6 +12,7 @@ use Livewire\Component;
 
 class Report extends Component
 {
+    use AuthorizesDataScope;
     public $kegiatan;
     public $kegiatanId;
     public $ms_desa_id;
@@ -80,6 +82,8 @@ class Report extends Component
 
     public function loadReport($kegiatanId)
     {
+        $this->ensureKegiatanAccessible($kegiatanId);
+
         $this->resetReport();
 
         $this->kegiatanId = $kegiatanId;
@@ -97,13 +101,10 @@ class Report extends Component
         }
 
         $this->ms_desa_id = $this->kegiatan->ms_desa_id;
-        $this->nama_desa  = $this->kegiatan->ms_desa->nama_desa;
+        $this->nama_desa  = $this->kegiatan->ms_desa?->nama_desa ?? '-';
 
-        // Tetap digunakan untuk kebutuhan filter/UI kelompok.
-        $this->listKelompok = Kelompok::where(
-            'ms_desa_id',
-            $this->ms_desa_id
-        )
+        $this->listKelompok = $this->accessibleKelompokQuery()
+            ->when($this->ms_desa_id, fn ($q) => $q->where('ms_desa_id', $this->ms_desa_id))
             ->orderBy('nama_kelompok')
             ->get();
 
@@ -180,14 +181,19 @@ class Report extends Component
             return;
         }
 
-        // --------------------------------------------------------------------------
-        // TARGET PESERTA SESUAI SCOPE KEGIATAN
-        // --------------------------------------------------------------------------
+        $allowedKelompokIds = $this->accessibleKelompokIds();
 
-        $targetGenerus = $this->kegiatan
+        $targetQuery = $this->kegiatan
             ->targetPesertaQuery()
-            ->with('ms_kelompok')
-            ->get();
+            ->with('ms_kelompok');
+
+        if (empty($allowedKelompokIds)) {
+            $targetQuery->whereRaw('1 = 0');
+        } else {
+            $targetQuery->whereIn('ms_kelompok_id', $allowedKelompokIds);
+        }
+
+        $targetGenerus = $targetQuery->get();
 
         // --------------------------------------------------------------------------
         // KELOMPOK TARGET
@@ -240,6 +246,7 @@ class Report extends Component
                 'tanggal_presensi',
                 $this->tanggalMatrix
             )
+            ->whereHas('ms_generus', fn ($q) => empty($allowedKelompokIds) ? $q->whereRaw('1 = 0') : $q->whereIn('ms_kelompok_id', $allowedKelompokIds))
             ->get();
 
         // --------------------------------------------------------------------------

@@ -8,7 +8,7 @@ use App\Models\PresensiKegiatanGenerus;
 
 class LaporanKegiatanEventReportService
 {
-    public function getData(int $kegiatanId): array
+    public function getData(int $kegiatanId, ?array $allowedKelompokIds = null): array
     {
         $kegiatan = KegiatanGenerus::with([
             'ms_desa',
@@ -26,27 +26,55 @@ class LaporanKegiatanEventReportService
 
         $totalInfaq = $kegiatan->tr_infaq()->sum('nominal');
 
-        // TARGET PESERTA
-        $targetGenerus = $kegiatan
+        $targetQuery = $kegiatan
             ->targetPesertaQuery()
-            ->with(['ms_kelompok.ms_desa'])
-            ->get();
+            ->with(['ms_kelompok.ms_desa']);
 
-        // PRESENSI HADIR
-        $presensiHadir = PresensiKegiatanGenerus::with([
+        if ($allowedKelompokIds !== null) {
+            if (empty($allowedKelompokIds)) {
+                $targetQuery->whereRaw('1 = 0');
+            } else {
+                $targetQuery->whereIn('ms_kelompok_id', $allowedKelompokIds);
+            }
+        }
+
+        $targetGenerus = $targetQuery->get();
+
+        $presensiHadirQuery = PresensiKegiatanGenerus::with([
             'ms_generus.ms_kelompok',
         ])
             ->where('ms_kegiatan_generus_id', $kegiatan->getKey())
-            ->where('status_hadir', 'hadir')
-            ->get();
+            ->where('status_hadir', 'hadir');
 
-        // DETAIL PRESENSI (SEMUA STATUS)
-        $presensi = PresensiKegiatanGenerus::with([
+        if ($allowedKelompokIds !== null) {
+            $presensiHadirQuery->whereHas('ms_generus', function ($q) use ($allowedKelompokIds) {
+                if (empty($allowedKelompokIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('ms_kelompok_id', $allowedKelompokIds);
+                }
+            });
+        }
+
+        $presensiHadir = $presensiHadirQuery->get();
+
+        $presensiQuery = PresensiKegiatanGenerus::with([
             'ms_generus.ms_kelompok.ms_desa',
         ])
             ->where('ms_kegiatan_generus_id', $kegiatan->getKey())
-            ->orderBy('waktu_hadir', 'desc')
-            ->get();
+            ->orderBy('waktu_hadir', 'desc');
+
+        if ($allowedKelompokIds !== null) {
+            $presensiQuery->whereHas('ms_generus', function ($q) use ($allowedKelompokIds) {
+                if (empty($allowedKelompokIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('ms_kelompok_id', $allowedKelompokIds);
+                }
+            });
+        }
+
+        $presensi = $presensiQuery->get();
 
         $groupedTarget = $targetGenerus->groupBy('ms_kelompok_id');
         $groupedPresensi = $presensiHadir->groupBy('ms_generus.ms_kelompok_id');

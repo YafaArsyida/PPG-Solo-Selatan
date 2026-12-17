@@ -65,9 +65,14 @@ class RankingKehadiranGenerus extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
-        // Filter desa
-        $query->whereHas('ms_generus.ms_kelompok', function ($q) {
-            $q->where('ms_desa_id', $this->selectedDesa);
+        $kelompokIds = $this->accessibleKelompokIds($this->selectedDesa);
+
+        if (empty($kelompokIds)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $query->whereHas('ms_generus', function ($q) use ($kelompokIds) {
+            $q->whereIn('ms_kelompok_id', $kelompokIds);
         });
 
         return $query
