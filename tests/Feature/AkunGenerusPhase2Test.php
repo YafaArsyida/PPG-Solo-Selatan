@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Exports\KredensialGenerusExport;
+use App\Http\Livewire\Administrasi\AkunGenerus\Create;
 use App\Http\Livewire\Administrasi\AkunGenerus\Index;
+use App\Http\Livewire\Administrasi\AkunGenerus\ResetPassword;
 use App\Http\Livewire\Sistem\Pengguna\Create as PenggunaCreate;
 use App\Http\Livewire\Sistem\Pengguna\Edit as PenggunaEdit;
 use App\Models\Desa;
@@ -132,6 +134,10 @@ class AkunGenerusPhase2Test extends TestCase
         $this->actingAs($admin);
 
         $component = Livewire::test(Index::class)
+            ->assertSet('selectedDesa', $desaA1->ms_desa_id)
+            ->assertSee('GENERUS A1')
+            ->assertDontSee('GENERUS A2')
+            ->call('parameterUpdated', null)
             ->assertViewHas('statistik', function ($statistik) {
                 return $statistik['total'] === 2
                     && $statistik['sudah'] === 1
@@ -140,7 +146,9 @@ class AkunGenerusPhase2Test extends TestCase
             })
             ->assertSee('GENERUS A1')
             ->assertSee('GENERUS A2')
-            ->assertDontSee('GENERUS B');
+            ->assertDontSee('GENERUS B')
+            ->assertSee('data-bs-target="#ModalInfoAkunGenerus"', false)
+            ->assertSee('data-bs-target="#ModalKonfirmasiResetAkunGenerus"', false);
 
         $component->set('statusAkun', 'belum')
             ->assertSee('GENERUS A2')
@@ -150,6 +158,16 @@ class AkunGenerusPhase2Test extends TestCase
             ->set('search', 'A2')
             ->assertSee('GENERUS A2')
             ->assertDontSee('GENERUS A1');
+
+        $component->set('search', '')
+            ->call('parameterUpdated', $desaA1->ms_desa_id)
+            ->assertViewHas('statistik', function ($statistik) {
+                return $statistik['total'] === 1
+                    && $statistik['sudah'] === 1
+                    && $statistik['belum'] === 0;
+            })
+            ->assertSee('GENERUS A1')
+            ->assertDontSee('GENERUS A2');
     }
 
     public function test_generate_semua_hanya_membuat_akun_untuk_generus_yang_accessible(): void
@@ -167,7 +185,7 @@ class AkunGenerusPhase2Test extends TestCase
         $admin = $this->makeAdmin('ADMIN', [['kelompok', $kelompokA->ms_kelompok_id]]);
         $this->actingAs($admin);
 
-        $component = Livewire::test(Index::class)->call('generateAllMissing');
+        $component = Livewire::test(Create::class)->call('generateAllMissing');
 
         $credentials = $component->get('credentials');
 
@@ -193,10 +211,8 @@ class AkunGenerusPhase2Test extends TestCase
         $this->assertNotNull($generusA2->fresh()->pengguna);
         $this->assertNull($generusB->fresh()->pengguna);
 
-        $component->assertDispatchedBrowserEvent('alertify-success');
-        $component->assertDispatchedBrowserEvent('show-modal', [
-            'modalId' => 'ModalKredensialGenerus',
-        ]);
+        $component->assertDispatchedBrowserEvent('alertify-success')
+            ->assertNotDispatchedBrowserEvent('show-modal');
     }
 
     public function test_generate_filter_hanya_membuat_akun_sesuai_kelompok_terpilih(): void
@@ -214,7 +230,7 @@ class AkunGenerusPhase2Test extends TestCase
         ]);
         $this->actingAs($admin);
 
-        $component = Livewire::test(Index::class)
+        $component = Livewire::test(Create::class)
             ->set('selectedKelompok', $kelompok1->ms_kelompok_id)
             ->call('generateFiltered');
 
@@ -236,7 +252,7 @@ class AkunGenerusPhase2Test extends TestCase
             $this->makeAdmin('ADMIN', [['kelompok', $kelompokA->ms_kelompok_id]])
         );
 
-        $component = Livewire::test(Index::class);
+        $component = Livewire::test(Create::class);
 
         $this->expectException(HttpException::class);
 
@@ -292,7 +308,7 @@ class AkunGenerusPhase2Test extends TestCase
         $admin = $this->makeAdmin('ADMIN', [['kelompok', $kelompok->ms_kelompok_id]]);
         $this->actingAs($admin);
 
-        $component = Livewire::test(Index::class)
+        $component = Livewire::test(ResetPassword::class)
             ->call('prepareResetPassword', $generus->ms_generus_id)
             ->assertSet('resetTargetId', $generus->ms_generus_id)
             ->call('confirmResetPassword');
@@ -312,12 +328,8 @@ class AkunGenerusPhase2Test extends TestCase
         $this->assertFalse(Hash::check('password-lama', $account->password));
         $this->assertTrue(Hash::check($credentials[0]['password'], $account->password));
 
-        $component->assertDispatchedBrowserEvent('hide-modal', [
-            'modalId' => 'ModalKonfirmasiResetAkunGenerus',
-        ]);
-        $component->assertDispatchedBrowserEvent('show-modal', [
-            'modalId' => 'ModalKredensialGenerus',
-        ]);
+        $component->assertNotDispatchedBrowserEvent('hide-modal')
+            ->assertNotDispatchedBrowserEvent('show-modal');
     }
 
     public function test_export_hanya_menggunakan_kredensial_operasi_saat_ini(): void
@@ -329,7 +341,7 @@ class AkunGenerusPhase2Test extends TestCase
         Excel::fake();
 
         try {
-            $component = Livewire::test(Index::class);
+            $component = Livewire::test(Create::class);
             $instance = $component->instance();
 
             $instance->credentials = [
