@@ -94,6 +94,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/scan', [GenerusPortalController::class, 'scan'])
             ->name('scan');
 
+        Route::get('/scan/kegiatan', [GenerusPortalController::class, 'scanKegiatan'])
+            ->name('scan.kegiatan');
+
         Route::get('/akun-tidak-valid', [GenerusPortalController::class, 'akunTidakValid'])
             ->name('akun-tidak-valid');
     });

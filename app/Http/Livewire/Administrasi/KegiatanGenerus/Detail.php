@@ -6,6 +6,7 @@ use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kegiatan;
 use App\Models\KegiatanGenerus;
 use App\Models\TemplatePesanGenerus;
+use App\Services\QrPresensiTokenService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -15,6 +16,12 @@ class Detail extends Component
 
     public $kegiatan;
 
+    public $showQr = false;
+    public $qrUrl = null;
+    public $qrExpiresAt = null;
+    public $qrStatus = null;
+    public $qrErrorMessage = null;
+
     protected $listeners = [
         'KegiatanDetail'
     ];
@@ -22,6 +29,8 @@ class Detail extends Component
     public function KegiatanDetail($kegiatanId)
     {
         $this->ensureKegiatanAccessible($kegiatanId);
+
+        $this->resetQr();
 
         $this->kegiatan = KegiatanGenerus::with([
             'ms_desa',
@@ -38,6 +47,77 @@ class Detail extends Component
         $this->dispatchBrowserEvent('alertify-success', [
             'message' => 'Detail kegiatan ditampilkan'
         ]);
+    }
+
+    public function tampilkanQr()
+    {
+        $this->ensureQrAuthorized();
+        $this->resetQr();
+
+        if (!$this->kegiatan) {
+            $this->qrErrorMessage = 'Data kegiatan tidak ditemukan.';
+            return;
+        }
+
+        try {
+            $kegiatan = KegiatanGenerus::find($this->kegiatan->getKey());
+
+            if (!$kegiatan) {
+                $this->qrErrorMessage = 'Data kegiatan tidak ditemukan.';
+                return;
+            }
+
+            $this->ensureKegiatanAccessible($kegiatan->getKey());
+
+            $tokenService = app(QrPresensiTokenService::class);
+            $expiresAt = $tokenService->expiresAt($kegiatan);
+            $token = $tokenService->generate($kegiatan, $expiresAt);
+
+            $this->qrUrl = $tokenService->url($token);
+            $this->qrExpiresAt = \App\Http\Controllers\HelperController::formatTanggalIndonesia(
+                    $expiresAt->toDateString(),
+                    'd F Y'
+                ).' '.$expiresAt->format('H:i');
+            $this->showQr = true;
+            $this->qrStatus = $kegiatan->status !== 'aktif'
+                ? 'nonaktif'
+                : ($expiresAt->isPast() ? 'kedaluwarsa' : 'aktif');
+
+            $this->dispatchBrowserEvent('qr-kegiatan-render', [
+                'url' => $this->qrUrl,
+            ]);
+        } catch (\Throwable $e) {
+            $this->resetQr();
+            $this->qrErrorMessage = 'QR kegiatan gagal dibuat. Silakan coba lagi.';
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => $this->qrErrorMessage,
+            ]);
+        }
+    }
+
+    public function sembunyikanQr()
+    {
+        $this->resetQr();
+    }
+
+    protected function resetQr(): void
+    {
+        $this->showQr = false;
+        $this->qrUrl = null;
+        $this->qrExpiresAt = null;
+        $this->qrStatus = null;
+        $this->qrErrorMessage = null;
+    }
+
+    protected function ensureQrAuthorized(): void
+    {
+        $user = Auth::user();
+
+        abort_unless(
+            $user && in_array($user->peran, ['SUPERADMIN', 'ADMIN'], true),
+            403,
+            'Anda tidak memiliki akses untuk menampilkan QR kegiatan.'
+        );
     }
 
     public function kegiatanPengumuman($kegiatanId)

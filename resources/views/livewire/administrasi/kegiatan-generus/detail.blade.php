@@ -449,6 +449,105 @@
                         </div>
                     </div>
 
+                    {{-- PRESENSI QR GENERUS --}}
+                    <div class="border rounded-4 p-3 mt-3">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="avatar-sm flex-shrink-0">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                    <i class="ri-qr-code-line fs-18"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="fw-semibold mb-1">Presensi QR Generus</h6>
+                                <small class="text-muted">
+                                    Satu QR untuk satu kegiatan. Generus wajib login saat memindai QR.
+                                </small>
+                            </div>
+                        </div>
+
+                        @if ($qrErrorMessage)
+                            <div class="alert alert-danger border-0 rounded-3 py-2 px-3 mb-3 fs-13">
+                                {{ $qrErrorMessage }}
+                            </div>
+                        @endif
+
+                        @if (! $showQr)
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+                                <button type="button" class="btn btn-primary rounded-pill px-3"
+                                    wire:click="tampilkanQr" wire:loading.attr="disabled"
+                                    wire:target="tampilkanQr">
+                                    <i class="ri-qr-code-line me-1"></i>
+                                    Tampilkan QR
+                                </button>
+                                <span class="text-muted fs-13">
+                                    QR belum dibuat untuk sesi ini.
+                                </span>
+                            </div>
+                        @else
+                            <div class="d-flex flex-column align-items-center text-center">
+                                @if ($qrStatus === 'aktif')
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                        <i class="ri-checkbox-circle-line me-1"></i>
+                                        QR Aktif
+                                    </span>
+                                @elseif ($qrStatus === 'kedaluwarsa')
+                                    <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">
+                                        <i class="ri-time-line me-1"></i>
+                                        QR Kedaluwarsa
+                                    </span>
+                                @else
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                        <i class="ri-lock-line me-1"></i>
+                                        Kegiatan Tidak Aktif
+                                    </span>
+                                @endif
+
+                                <div id="qr-kegiatan-preview" wire:ignore
+                                    class="qr-kegiatan-box my-3 p-2 bg-white border rounded-3 d-inline-block"></div>
+
+                                <div class="text-muted small mb-1">Berlaku sampai</div>
+                                <div class="fw-semibold text-dark mb-2">{{ $qrExpiresAt }}</div>
+
+                                @if ($qrStatus === 'nonaktif')
+                                    <div class="alert alert-warning border-0 rounded-3 py-2 px-3 mb-3 fs-13">
+                                        Kegiatan tidak aktif. QR tidak dapat digunakan untuk presensi.
+                                    </div>
+                                @elseif ($qrStatus === 'kedaluwarsa')
+                                    <div class="alert alert-warning border-0 rounded-3 py-2 px-3 mb-3 fs-13">
+                                        Masa berlaku QR sudah berakhir sesuai jadwal kegiatan.
+                                    </div>
+                                @endif
+
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    <button type="button" class="btn btn-soft-primary rounded-pill px-3"
+                                        onclick="openQrKegiatanFullscreen()">
+                                        <i class="ri-fullscreen-line me-1"></i>
+                                        Perbesar
+                                    </button>
+                                    <button type="button" class="btn btn-light border rounded-pill px-3"
+                                        onclick="openQrKegiatanFullscreen(); printQrKegiatan()">
+                                        <i class="ri-printer-line me-1"></i>
+                                        Cetak
+                                    </button>
+                                    <button type="button" class="btn btn-light border rounded-pill px-3"
+                                        onclick="copyToClipboard(@js($qrUrl))">
+                                        <i class="ri-file-copy-line me-1"></i>
+                                        Salin URL
+                                    </button>
+                                </div>
+
+                                <div class="text-muted fs-12 mt-2 text-break" style="max-width: 100%;">
+                                    {{ $qrUrl }}
+                                </div>
+
+                                <button type="button" class="btn btn-link btn-sm text-muted mt-1"
+                                    wire:click="sembunyikanQr">
+                                    Sembunyikan QR
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+
                 </div>
             @endif
 
@@ -463,6 +562,107 @@
 
         </div>
     </div>
+
+    @if ($showQr && $kegiatan)
+        <div id="qrKegiatanFullscreen" class="qr-fullscreen d-none" role="dialog" aria-modal="true"
+            aria-label="Tampilan QR Kegiatan">
+            <div class="qr-fullscreen-card" id="qrKegiatanPrintArea">
+                <button type="button" class="btn btn-light btn-icon rounded-circle qr-fullscreen-close qr-no-print"
+                    onclick="closeQrKegiatanFullscreen()" aria-label="Tutup">
+                    <i class="ri-close-line fs-18"></i>
+                </button>
+
+                <div class="text-uppercase text-muted small fw-semibold mb-1">Presensi QR Generus</div>
+                <h4 class="fw-bold mb-1 text-break">{{ $kegiatan->nama_kegiatan }}</h4>
+                <div class="text-muted small mb-3">
+                    Scan QR ini melalui portal Generus setelah login.
+                </div>
+
+                <div id="qr-kegiatan-large" wire:ignore
+                    class="qr-kegiatan-box p-3 bg-white border rounded-4 d-inline-block mb-3"></div>
+
+                <div class="small text-muted mb-1">Berlaku sampai</div>
+                <div class="fw-semibold text-dark mb-3">{{ $qrExpiresAt }}</div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 qr-no-print">
+                    <button type="button" class="btn btn-primary rounded-pill px-4"
+                        onclick="printQrKegiatan()">
+                        <i class="ri-printer-line me-1"></i>
+                        Cetak QR
+                    </button>
+                    <button type="button" class="btn btn-light border rounded-pill px-4"
+                        onclick="closeQrKegiatanFullscreen()">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <style>
+        .qr-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 1090;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, .85);
+        }
+
+        .qr-fullscreen-card {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            padding: 1.5rem;
+            text-align: center;
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .35);
+        }
+
+        .qr-fullscreen-close {
+            position: absolute;
+            top: .75rem;
+            right: .75rem;
+        }
+
+        .qr-kegiatan-box img,
+        .qr-kegiatan-box canvas {
+            max-width: 100%;
+            height: auto !important;
+            margin: 0 auto;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+
+            #qrKegiatanPrintArea,
+            #qrKegiatanPrintArea * {
+                visibility: visible !important;
+            }
+
+            #qrKegiatanPrintArea {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                max-width: none;
+                padding: 24px;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .qr-no-print,
+            .modal-backdrop {
+                display: none !important;
+            }
+        }
+    </style>
 
     <script>
         window.copyToClipboard = function(text) {
@@ -483,6 +683,94 @@
                         alert('Gagal menyalin URL');
                     }
                 });
+        };
+
+        window.renderKegiatanQr = function(url) {
+            if (!url) {
+                return;
+            }
+
+            window.__qrKegiatanUrl = url;
+
+            var renderInto = function(id, size) {
+                var el = document.getElementById(id);
+                if (!el) {
+                    return;
+                }
+
+                el.innerHTML = '';
+
+                if (typeof QRCode === 'undefined') {
+                    el.innerHTML = '<div class="text-danger small p-3">Pustaka QR belum termuat.</div>';
+                    return;
+                }
+
+                new QRCode(el, {
+                    text: url,
+                    width: size,
+                    height: size,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            };
+
+            renderInto('qr-kegiatan-preview', 200);
+            renderInto('qr-kegiatan-large', 340);
+        };
+
+        window.openQrKegiatanFullscreen = function() {
+            var overlay = document.getElementById('qrKegiatanFullscreen');
+            if (!overlay) {
+                return;
+            }
+
+            overlay.classList.remove('d-none');
+
+            if (window.__qrKegiatanUrl) {
+                window.renderKegiatanQr(window.__qrKegiatanUrl);
+            }
+        };
+
+        window.closeQrKegiatanFullscreen = function() {
+            var overlay = document.getElementById('qrKegiatanFullscreen');
+            if (overlay) {
+                overlay.classList.add('d-none');
+            }
+        };
+
+        window.printQrKegiatan = function() {
+            var overlay = document.getElementById('qrKegiatanFullscreen');
+            if (!overlay) {
+                return;
+            }
+
+            if (overlay.classList.contains('d-none')) {
+                window.openQrKegiatanFullscreen();
+            }
+
+            setTimeout(function() {
+                window.print();
+            }, 150);
+        };
+
+        if (!window.__qrKegiatanListenersReady) {
+            window.__qrKegiatanListenersReady = true;
+
+            window.addEventListener('qr-kegiatan-render', function(event) {
+                var detail = event.detail || {};
+                var url = detail.url || (Array.isArray(detail) && detail[0] ? detail[0].url : null);
+
+                if (url) {
+                    window.renderKegiatanQr(url);
+                }
+            });
+
+            window.addEventListener('hidden.bs.modal', function(event) {
+                if (event.target && event.target.id === 'ModalDetailKegiatan') {
+                    window.closeQrKegiatanFullscreen();
+                }
+            });
         }
     </script>
 </div>

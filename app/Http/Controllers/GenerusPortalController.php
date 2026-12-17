@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\ExpiredQrTokenException;
+use App\Exceptions\InvalidQrTokenException;
 use App\Models\PresensiKegiatanGenerus;
+use App\Services\QrPresensiTokenService;
+use Illuminate\Http\Request;
 
 class GenerusPortalController extends Controller
 {
@@ -50,5 +54,34 @@ class GenerusPortalController extends Controller
     public function akunTidakValid()
     {
         return view('GENERUS.akun-tidak-valid.v_index');
+    }
+
+    public function scanKegiatan(Request $request, QrPresensiTokenService $tokenService)
+    {
+        $token = (string) $request->query('token', '');
+        $kegiatan = null;
+        $errorMessage = null;
+        $isExpired = false;
+
+        if ($token === '') {
+            $errorMessage = 'Token QR tidak ditemukan.';
+        } else {
+            try {
+                $kegiatan = $tokenService->validate($token);
+            } catch (ExpiredQrTokenException $e) {
+                $isExpired = true;
+                $errorMessage = 'QR kegiatan sudah kedaluwarsa.';
+            } catch (InvalidQrTokenException $e) {
+                $errorMessage = 'QR kegiatan tidak valid.';
+            } catch (\Throwable $e) {
+                $errorMessage = 'QR kegiatan tidak dapat diproses.';
+            }
+        }
+
+        return view('GENERUS.scan-kegiatan.v_index', [
+            'kegiatan' => $kegiatan,
+            'errorMessage' => $errorMessage,
+            'isExpired' => $isExpired,
+        ]);
     }
 }
