@@ -173,20 +173,35 @@
                             {{ $listKegiatan->firstItem() + $index }}
                         </td>
                         <td class="text-center">
-                            @if($item->status === 'aktif')
-                            <a href="#KegiatanStatus" data-bs-toggle="modal"
-                                wire:click.prevent="$emit('KegiatanStatus', {{ $item->ms_kegiatan_generus_id }})"
-                                class="btn btn-sm btn-success rounded-pill px-3">
-                                <i class="ri-radio-button-line me-1"></i>
-                                Aktif
-                            </a>
+                            @php $canManage = auth()->user()->canManageKegiatan($item); @endphp
+                            @if($canManage)
+                                @if($item->status === 'aktif')
+                                <a href="#KegiatanStatus" data-bs-toggle="modal"
+                                    wire:click.prevent="$emit('KegiatanStatus', {{ $item->ms_kegiatan_generus_id }})"
+                                    class="btn btn-sm btn-success rounded-pill px-3">
+                                    <i class="ri-radio-button-line me-1"></i>
+                                    Aktif
+                                </a>
+                                @else
+                                <a href="#KegiatanStatus" data-bs-toggle="modal"
+                                    wire:click.prevent="$emit('KegiatanStatus', {{ $item->ms_kegiatan_generus_id }})"
+                                    class="btn btn-sm btn-primary rounded-pill px-3">
+                                    <i class="ri-checkbox-circle-line me-1"></i>
+                                    Selesai
+                                </a>
+                                @endif
                             @else
-                            <a href="#KegiatanStatus" data-bs-toggle="modal"
-                                wire:click.prevent="$emit('KegiatanStatus', {{ $item->ms_kegiatan_generus_id }})"
-                                class="btn btn-sm btn-primary rounded-pill px-3">
-                                <i class="ri-checkbox-circle-line me-1"></i>
-                                Selesai
-                            </a>
+                                @if($item->status === 'aktif')
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                    <i class="ri-radio-button-line me-1"></i>
+                                    Aktif
+                                </span>
+                                @else
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                                    <i class="ri-checkbox-circle-line me-1"></i>
+                                    Selesai
+                                </span>
+                                @endif
                             @endif
                         </td>
                         {{-- JADWAL --}}
@@ -284,7 +299,7 @@
                             @php 
                                 $totalInfaq = $item->tr_infaq_sum_nominal ?? 0; 
                             @endphp 
-                            @if($item->status === 'selesai')
+                            @if($item->status === 'selesai' || ! $canManage)
                                 <span class="btn btn-sm btn-light rounded-pill px-3">
                                     <i class="ri-lock-line me-1"></i>
                                     Rp {{ number_format($totalInfaq, 0, ',', '.') }}

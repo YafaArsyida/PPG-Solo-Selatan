@@ -9,7 +9,7 @@ use Carbon\Carbon;
 
 class LaporanKegiatanGlobalReportService
 {
-    public function getData(int $kegiatanId, ?string $startDate = null, ?string $endDate = null): array
+    public function getData(int $kegiatanId, ?string $startDate = null, ?string $endDate = null, ?array $allowedKelompokIds = null): array
     {
         $kegiatan = KegiatanGenerus::with([
             'ms_desa',
@@ -34,10 +34,19 @@ class LaporanKegiatanGlobalReportService
             return $this->buildResult($kegiatan, $startDate, $endDate, $rows, $grand);
         }
 
-        $targetGenerus = $kegiatan
+        $targetQuery = $kegiatan
             ->targetPesertaQuery()
-            ->with('ms_kelompok')
-            ->get();
+            ->with('ms_kelompok');
+
+        if ($allowedKelompokIds !== null) {
+            if (empty($allowedKelompokIds)) {
+                $targetQuery->whereRaw('1 = 0');
+            } else {
+                $targetQuery->whereIn('ms_kelompok_id', $allowedKelompokIds);
+            }
+        }
+
+        $targetGenerus = $targetQuery->get();
 
         $targetIdSet = $targetGenerus
             ->pluck('ms_generus_id')
@@ -48,9 +57,21 @@ class LaporanKegiatanGlobalReportService
             return (string) $generus->ms_kelompok_id;
         });
 
-        $presensis = PresensiKegiatanGenerus::query()
+        $presensiQuery = PresensiKegiatanGenerus::query()
             ->with('ms_generus.ms_kelompok')
-            ->where('ms_kegiatan_generus_id', $kegiatan->getKey())
+            ->where('ms_kegiatan_generus_id', $kegiatan->getKey());
+
+        if ($allowedKelompokIds !== null) {
+            $presensiQuery->whereHas('ms_generus', function ($q) use ($allowedKelompokIds) {
+                if (empty($allowedKelompokIds)) {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->whereIn('ms_kelompok_id', $allowedKelompokIds);
+                }
+            });
+        }
+
+        $presensis = $presensiQuery
             ->get()
             ->filter(function ($presensi) {
                 return $presensi->ms_generus !== null;

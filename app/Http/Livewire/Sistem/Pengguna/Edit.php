@@ -67,22 +67,20 @@ class Edit extends Component
 
     protected function rules()
     {
-        return [
+        $rules = [
             'nama' => 'required|string|max:255',
             'telepon' => 'nullable|string|max:20',
-
-            // 🔥 penting: ignore diri sendiri
             'email' => 'required|unique:ms_pengguna,email,' . $this->ms_pengguna_id . ',ms_pengguna_id',
-
-            // 🔥 edit: password tidak wajib
             'password' => 'nullable|string|min:6',
-
-            'peran' => ['required', 'string', 'max:50', Rule::in(['SUPERADMIN', 'ADMIN', 'USER'])],
-
-            'scope_type' => 'required|in:daerah,desa,kelompok',
-
-            'scope_id' => 'required_if:scope_type,desa,kelompok|array|min:1',
         ];
+
+        if (auth()->user()?->isSuperAdmin()) {
+            $rules['peran'] = ['required', 'string', 'max:50', Rule::in(['SUPERADMIN', 'ADMIN', 'USER'])];
+            $rules['scope_type'] = 'required|in:daerah,desa,kelompok';
+            $rules['scope_id'] = 'required_if:scope_type,desa,kelompok|array|min:1';
+        }
+
+        return $rules;
     }
 
     protected $messages = [
@@ -113,13 +111,21 @@ class Edit extends Component
 
     public function updatedScopeType()
     {
+        if (! auth()->user()?->isSuperAdmin()) {
+            return;
+        }
+
         $this->scope_id = [];
         $this->selected_desa_id = null;
     }
 
     public function updatedSelectedDesaId()
     {
-        $this->scope_id = []; // reset kelompok saat desa berubah
+        if (! auth()->user()?->isSuperAdmin()) {
+            return;
+        }
+
+        $this->scope_id = [];
     }
 
     public function getKelompokByDesaProperty()
@@ -140,17 +146,11 @@ class Edit extends Component
         $actor = auth()->user();
         $isSuperAdmin = $actor->isSuperAdmin();
 
-        if (! $isSuperAdmin) {
-            $current = User::with('ms_akses_pengguna')->findOrFail($actor->ms_pengguna_id);
-
-            $this->peran = $current->peran;
-            $this->scope_type = $current->ms_akses_pengguna->first()->scope_type ?? 'daerah';
-            $this->scope_id = $current->ms_akses_pengguna->pluck('scope_id')->toArray();
-        }
-
         $validatedData = $this->validate();
 
-        $this->ensureCanAssignRole($validatedData['peran']);
+        if ($isSuperAdmin) {
+            $this->ensureCanAssignRole($validatedData['peran']);
+        }
 
         DB::beginTransaction();
 
@@ -158,15 +158,18 @@ class Edit extends Component
 
             $user = User::findOrFail($this->ms_pengguna_id);
 
-            // update basic
-            $user->update([
+            $updateData = [
                 'nama' => $this->nama,
                 'telepon' => $this->telepon,
                 'email' => $this->email,
-                'peran' => $this->peran,
-            ]);
+            ];
 
-            // password opsional
+            if ($isSuperAdmin) {
+                $updateData['peran'] = $this->peran;
+            }
+
+            $user->update($updateData);
+
             if ($this->password) {
                 $user->update([
                     'password' => Hash::make($this->password)
@@ -174,12 +177,10 @@ class Edit extends Component
             }
 
             if ($isSuperAdmin) {
-                // 🔥 hapus akses lama
                 DB::table('ms_akses_pengguna')
                     ->where('ms_pengguna_id', $this->ms_pengguna_id)
                     ->delete();
 
-                // 🔥 insert ulang akses baru
                 if ($this->scope_type == 'daerah') {
 
                     DB::table('ms_akses_pengguna')->insert([

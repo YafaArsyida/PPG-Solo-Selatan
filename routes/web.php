@@ -156,6 +156,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/operasional/laporan-kehadiran', [OperasionalKegiatanGenerus::class, 'kehadiran'])
             ->name('operasional.laporan-kehadiran');
 
+        Route::get('/operasional/presensi-kegiatan/{kegiatan}/edit', [OperasionalKegiatanGenerus::class, 'editPresensi'])
+            ->whereNumber('kegiatan')
+            ->name('operasional.presensi-kegiatan.edit');
+
         //Kurikulum KBM
         Route::get('/kurikulum-kbm/periode-jenjang', [KurikulumKBM::class, 'periodeDanJenjang'])
             ->name('kurikulum-kbm.periode-jenjang');

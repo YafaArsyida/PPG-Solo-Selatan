@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus as KegiatanGenerusModel;
 use App\Models\Kelompok;
 use App\Services\Reports\LaporanKegiatanEventAttendanceService;
@@ -12,7 +13,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class OperasionalKegiatanGenerus extends Controller
-{   
+{
+    use AuthorizesDataScope;
+
     public function kegiatan()
     {
         return view('OPERASIONAL.laporan-kegiatan.v_index');
@@ -28,10 +31,13 @@ class OperasionalKegiatanGenerus extends Controller
             'end' => ['nullable', 'date'],
         ]);
 
+        $this->ensureKegiatanAccessible((int) $validated['kegiatan']);
+
         $data = $reportService->getData(
             (int) $validated['kegiatan'],
             $validated['start'] ?? null,
-            $validated['end'] ?? null
+            $validated['end'] ?? null,
+            $this->accessibleKelompokIds()
         );
 
         abort_unless($data['kegiatan'], 404);
@@ -49,7 +55,12 @@ class OperasionalKegiatanGenerus extends Controller
             'kegiatan' => ['required', 'integer'],
         ]);
 
-        $data = $reportService->getData((int) $validated['kegiatan']);
+        $this->ensureKegiatanAccessible((int) $validated['kegiatan']);
+
+        $data = $reportService->getData(
+            (int) $validated['kegiatan'],
+            $this->accessibleKelompokIds()
+        );
 
         abort_unless($data['kegiatan'], 404);
 
@@ -70,6 +81,9 @@ class OperasionalKegiatanGenerus extends Controller
             'status' => ['nullable', 'in:hadir,izin,alfa'],
         ]);
 
+        $this->ensureKegiatanAccessible((int) $validated['kegiatan']);
+        $this->ensureKelompokAccessible($validated['ms_kelompok_id'] ?? null);
+
         $kegiatan = KegiatanGenerusModel::find((int) $validated['kegiatan']);
         abort_unless($kegiatan, 404);
 
@@ -77,6 +91,7 @@ class OperasionalKegiatanGenerus extends Controller
             'search' => $validated['search'] ?? null,
             'gender' => $validated['gender'] ?? null,
             'ms_kelompok_id' => $validated['ms_kelompok_id'] ?? null,
+            'allowed_kelompok_ids' => $this->accessibleKelompokIds(),
         ];
 
         $status = $validated['status'] ?? null;
@@ -119,7 +134,28 @@ class OperasionalKegiatanGenerus extends Controller
     public function manual($token)
     {
         return view('OPERASIONAL.presensi-kegiatan.v_index', [
-            'token' => $token
+            'token' => $token,
+            'kegiatanId' => null,
+            'editMode' => false,
+        ]);
+    }
+
+    public function editPresensi($kegiatan)
+    {
+        $this->ensureKegiatanManageable($kegiatan);
+
+        $model = KegiatanGenerusModel::findOrFail($kegiatan);
+
+        abort_unless(
+            $model->status === 'selesai',
+            403,
+            'Edit presensi hanya tersedia untuk kegiatan yang sudah ditutup.'
+        );
+
+        return view('OPERASIONAL.presensi-kegiatan.v_index', [
+            'token' => null,
+            'kegiatanId' => $model->ms_kegiatan_generus_id,
+            'editMode' => true,
         ]);
     }
 }

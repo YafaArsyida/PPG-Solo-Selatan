@@ -41,10 +41,9 @@ class TotalKelompok extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
-        $query = Kelompok::query()
-            ->where('ms_desa_id', $this->selectedDesa);
-
-        $this->totalKelompok = $query->count();
+        $this->totalKelompok = $this->accessibleKelompokQuery()
+            ->where('ms_desa_id', $this->selectedDesa)
+            ->count();
     }
 
     public function render()

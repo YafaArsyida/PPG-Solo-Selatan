@@ -241,6 +241,10 @@ class Edit extends Component
 
     public function updatedScope($value)
     {
+        if ($value !== '') {
+            $this->ensureKegiatanScopeAllowed($value);
+        }
+
         if ($value !== 'kelompok') {
             $this->ms_kelompok_id = null;
         }
@@ -335,7 +339,13 @@ class Edit extends Component
 
         $this->ensureKegiatanManageable($this->kegiatanId);
         $this->ensureKegiatanScopeAllowed($validated['scope']);
-        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        if ($validated['scope'] === 'desa') {
+            $this->ensureCanEditDesa($this->ms_desa_id);
+        } else {
+            $this->ensureDesaAccessible($this->ms_desa_id);
+        }
+
         $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         if ($validated['scope'] === 'kelompok' && !$this->ms_kelompok_id) {
@@ -409,7 +419,8 @@ class Edit extends Component
             'listKelompok' => Kelompok::accessibleBy(auth()->user())
                 ->where('ms_desa_id', $this->ms_desa_id)
                 ->orderBy('nama_kelompok')
-                ->get()
+                ->get(),
+            'allowedScopes' => auth()->user()?->allowedKegiatanScopes() ?? [],
         ]);
     }
 }

@@ -24,7 +24,7 @@ class Edit extends Component
 
     public function loadDataDesa($id)
     {
-        $this->ensureDesaAccessible($id);
+        $this->ensureCanEditDesa($id);
 
         $desa = Desa::find($id);
 
@@ -70,7 +70,7 @@ class Edit extends Component
     {
         $validated = $this->validate();
 
-        $this->ensureDesaAccessible($this->ms_desa_id);
+        $this->ensureCanEditDesa($this->ms_desa_id);
 
         DB::beginTransaction();
         try {

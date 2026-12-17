@@ -127,35 +127,7 @@ class Index extends Component
             return $query->whereRaw('1 = 0');
         }
 
-        // VISIBILITY RULE
-        $query->where(function ($q) {
-
-            $q->where(function ($qq) {
-                $qq->where('scope', 'desa')
-                    ->where('ms_desa_id', $this->ms_desa_id);
-            });
-
-            $q->orWhere(function ($qq) {
-
-                $qq->where('scope', 'kelompok');
-
-                if ($this->ms_kelompok_id) {
-
-                    $qq->where('ms_kelompok_id', $this->ms_kelompok_id);
-                } else {
-
-                    $qq->whereIn('ms_kelompok_id', function ($sub) {
-                        $sub->select('ms_kelompok_id')
-                            ->from('ms_kelompok')
-                            ->where('ms_desa_id', $this->ms_desa_id);
-                    });
-                }
-            });
-
-            if ($this->hasDaerahAccess()) {
-                $q->orWhere('scope', 'daerah');
-            }
-        });
+        $this->applyAccessibleKegiatanVisibility($query, $this->ms_desa_id, $this->ms_kelompok_id);
 
         // FILTER TANGGAL
         $query->when(

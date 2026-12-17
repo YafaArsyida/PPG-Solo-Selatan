@@ -41,9 +41,9 @@ class TotalKegiatan extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
-        $query = KegiatanGenerus::query()
-            ->where('ms_desa_id', $this->selectedDesa);
-    
+        $query = KegiatanGenerus::query();
+        $this->applyAccessibleKegiatanVisibility($query, $this->selectedDesa);
+
         $this->totalKegiatan = $query->count();
     }
     public function render()

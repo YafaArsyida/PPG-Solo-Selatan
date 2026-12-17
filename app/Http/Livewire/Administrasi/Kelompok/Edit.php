@@ -84,21 +84,28 @@ class Edit extends Component
 
     public function updatedMsDesaId()
     {
-        $this->ensureDesaAccessible($this->ms_desa_id);
+        if (! auth()->user()?->isKelompokOnly()) {
+            $this->ensureCanEditDesa($this->ms_desa_id);
+        }
     }
 
     public function update()
     {
-        $validatedData = $this->validate();
-
         $this->ensureKelompokAccessible($this->kelompokId);
-        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        $kelompok = Kelompok::findOrFail($this->kelompokId);
+
+        if (auth()->user()?->isKelompokOnly()) {
+            $this->ms_desa_id = $kelompok->ms_desa_id;
+        } else {
+            $this->ensureCanEditDesa($this->ms_desa_id);
+        }
+
+        $validatedData = $this->validate();
 
         DB::beginTransaction();
 
         try {
-            $kelompok = Kelompok::findOrFail($this->kelompokId);
-
             $kelompok->update([
                 'ms_desa_id'    => $this->ms_desa_id,
                 'nama_kelompok' => $this->nama_kelompok,

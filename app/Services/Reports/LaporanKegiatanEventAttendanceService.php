@@ -115,6 +115,15 @@ class LaporanKegiatanEventAttendanceService
             })
             ->when($filters['ms_kelompok_id'] ?? null, function ($query, $kelompokId) {
                 $query->where('ms_kelompok_id', $kelompokId);
+            })
+            ->when(array_key_exists('allowed_kelompok_ids', $filters) && $filters['allowed_kelompok_ids'] !== null, function ($query) use ($filters) {
+                $ids = $filters['allowed_kelompok_ids'];
+
+                if (empty($ids)) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->whereIn('ms_kelompok_id', $ids);
+                }
             });
     }
 

@@ -41,14 +41,16 @@ class TotalGenerus extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
-        $query = Generus::query()
-            ->whereHas('ms_kelompok', function ($q) {
-                if ($this->selectedDesa) {
-                    $q->where('ms_desa_id', $this->selectedDesa);
-                }
-            });
+        $kelompokIds = $this->accessibleKelompokIds($this->selectedDesa);
 
-        $this->totalGenerus = $query->count();
+        if (empty($kelompokIds)) {
+            $this->totalGenerus = 0;
+            return;
+        }
+
+        $this->totalGenerus = Generus::query()
+            ->whereIn('ms_kelompok_id', $kelompokIds)
+            ->count();
     }
 
     public function render()

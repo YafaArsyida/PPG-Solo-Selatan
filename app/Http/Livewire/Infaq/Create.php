@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Infaq;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Kegiatan;
 use App\Models\KegiatanGenerus;
 use App\Models\TRInfaq;
@@ -11,6 +12,7 @@ use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
     public $ms_kegiatan_generus_id;
     public $nama_kegiatan;
     public $tanggal_kegiatan;
@@ -29,6 +31,8 @@ class Create extends Component
 
     public function InfaqCreate($ms_kegiatan_generus_id)
     {
+        $this->ensureKegiatanManageable($ms_kegiatan_generus_id);
+
         $this->resetInput();
 
         $kegiatan = KegiatanGenerus::findOrFail($ms_kegiatan_generus_id);
@@ -74,6 +78,8 @@ class Create extends Component
     public function save()
     {
         $validatedData = $this->validate();
+
+        $this->ensureKegiatanManageable($this->ms_kegiatan_generus_id);
 
         DB::beginTransaction();
 
