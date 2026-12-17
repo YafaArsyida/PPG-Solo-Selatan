@@ -141,7 +141,7 @@
                         </td>
                         {{-- VERIFIKASI --}}
                         <td class="text-center">
-                            {{ ucfirst($row->verifikasi ?? '-') }}
+                            {{ \App\Models\PresensiKegiatanGenerus::labelVerifikasi($row->verifikasi ?? null) }}
                         </td>
                         {{-- WAKTU --}}
                         <td> 

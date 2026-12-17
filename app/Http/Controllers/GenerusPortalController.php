@@ -60,7 +60,8 @@ class GenerusPortalController extends Controller
 
     public function scanKegiatan(Request $request, QrPresensiTokenService $tokenService)
     {
-        $token = (string) $request->query('token', '');
+        $rawToken = $request->query('token', '');
+        $token = is_string($rawToken) ? trim($rawToken) : '';
         $kegiatan = null;
         $errorMessage = null;
         $isExpired = false;

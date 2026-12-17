@@ -45,7 +45,11 @@ class Riwayat extends Component
         $generus = $this->portalGenerus();
 
         $query = PresensiKegiatanGenerus::query()
-            ->with('ms_kegiatan_generus')
+            ->with([
+                'ms_kegiatan_generus.ms_kelompok',
+                'ms_kegiatan_generus.ms_desa',
+                'ms_kegiatan_generus.ms_daerah',
+            ])
             ->where('ms_generus_id', $generus->ms_generus_id);
 
         if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $this->bulan)) {

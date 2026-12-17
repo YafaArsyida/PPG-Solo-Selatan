@@ -217,6 +217,7 @@
                 } catch (e) {
                     // ignore clear errors
                 }
+                scanner = null;
             }
         });
     }
@@ -398,6 +399,16 @@
                 isScanning = false;
                 stopActiveVideoTracks();
                 toggleReader(false);
+
+                if (scanner) {
+                    try {
+                        scanner.clear();
+                    } catch (e) {
+                        // ignore clear errors
+                    }
+                    scanner = null;
+                }
+
                 handleCameraError(error);
                 setBusyState('idle');
             });

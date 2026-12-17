@@ -145,7 +145,7 @@
                     </td>
                     <td class="text-start">Kelompok {{ $item->ms_kelompok->nama_kelompok ?? '-' }}</td>
                     <td>{{ ucfirst($statusHadir) }}</td>
-                    <td>{{ ucfirst($attendance->verifikasi ?? '-') }}</td>
+                    <td>{{ $attendance?->verifikasi_label ?? '-' }}</td>
                     <td>
                         @if(!$attendance)
                             Alfa

@@ -126,7 +126,7 @@
                                         </td>
                                         <td>
                                             <span class="badge bg-light text-body">
-                                                {{ ucfirst($row->verifikasi ?? '-') }}
+                                                {{ \App\Models\PresensiKegiatanGenerus::labelVerifikasi($row->verifikasi ?? null) }}
                                             </span>
                                         </td>
                                         <td class="text-muted">

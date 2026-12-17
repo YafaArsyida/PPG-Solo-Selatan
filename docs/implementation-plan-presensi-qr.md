@@ -10,6 +10,8 @@
 | Revisi | v2 — finalisasi keputusan teknis & ketertelusuran tugas |
 | Prinsip | Satu sumber kehadiran `presensi_kegiatan_generus`; kartu & manual tetap berjalan |
 
+> **Status implementasi aktual (Fase 6, 2026-12-17):** Implementasi Fase 1–5 telah selesai, migration enum `verifikasi` sudah dijalankan bertarget setelah backup, dan Fase 6 telah melakukan audit serta hardening. Panduan operasional ada di `docs/panduan-operasional-presensi-qr.md`; laporan audit akhir ada di `docs/laporan-akhir-fase-6-presensi-qr.md`. Status historis “belum ada perubahan kode/migration/DB” pada tabel di atas tidak berlaku lagi.
+
 ---
 
 ## 1. Arsitektur Final

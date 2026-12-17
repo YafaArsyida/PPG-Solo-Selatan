@@ -182,7 +182,7 @@
                         </td>
                         {{-- VERIFIKASI --}}
                         <td class="text-center">
-                            {{ ucfirst($attendance->verifikasi ?? '-') }}
+                            {{ $attendance?->verifikasi_label ?? '-' }}
                         </td>
                         {{-- WAKTU --}}
                         <td> 

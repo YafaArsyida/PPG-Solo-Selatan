@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Livewire\GenerusPortal\Riwayat;
 use App\Models\Desa;
 use App\Models\Generus;
 use App\Models\KegiatanGenerus;
@@ -9,9 +10,12 @@ use App\Models\Kelompok;
 use App\Models\PresensiKegiatanGenerus;
 use App\Models\User;
 use App\Services\QrPresensiTokenService;
+use App\Services\Reports\LaporanKegiatanEventAttendanceService;
+use App\Services\Reports\LaporanKegiatanEventReportService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PresensiGenerusQrPhase5Test extends TestCase
@@ -591,5 +595,63 @@ class PresensiGenerusQrPhase5Test extends TestCase
             ->assertOk()
             ->assertSee('Kegiatan QR Riwayat Detail')
             ->assertSee('QR');
+    }
+
+    public function test_presensi_qr_masuk_ke_laporan_event_dan_tampil_dengan_label_qr(): void
+    {
+        [, $kelompok, $generus, $user] = $this->makeContext('Generus QR Laporan');
+        $kegiatan = $this->makeKegiatan([
+            'ms_kelompok_id' => $kelompok->ms_kelompok_id,
+            'nama_kegiatan' => 'Kegiatan QR Laporan',
+        ]);
+
+        $this->postQr($user, $this->token($kegiatan))->assertOk();
+
+        $reportService = app(LaporanKegiatanEventReportService::class);
+        $reportData = $reportService->getData((int) $kegiatan->ms_kegiatan_generus_id);
+
+        $this->assertTrue(
+            $reportData['presensi']->contains(
+                fn ($item) => (int) $item->ms_generus_id === (int) $generus->ms_generus_id
+                    && $item->verifikasi === 'qr'
+            )
+        );
+
+        $html = view('reports.laporan-kegiatan.event-report', $reportData)->render();
+        $this->assertStringContainsString('<td>QR</td>', $html);
+
+        $attendanceService = app(LaporanKegiatanEventAttendanceService::class);
+        $attendanceRow = $attendanceService->getListQuery($kegiatan)
+            ->get()
+            ->firstWhere('ms_generus_id', $generus->ms_generus_id);
+
+        $this->assertNotNull($attendanceRow);
+        $this->assertSame(
+            'QR',
+            $attendanceRow->presensi_kegiatan_generus->first()?->verifikasi_label
+        );
+    }
+
+    public function test_riwayat_portal_menampilkan_label_verifikasi_qr_dengan_konsisten(): void
+    {
+        [, $kelompok, , $user] = $this->makeContext('Generus QR Riwayat List');
+        $kegiatan = $this->makeKegiatan([
+            'ms_kelompok_id' => $kelompok->ms_kelompok_id,
+            'nama_kegiatan' => 'Kegiatan QR Riwayat List',
+        ]);
+
+        $this->postQr($user, $this->token($kegiatan))->assertOk();
+
+        $this->actingAs($user);
+
+        Livewire::test(Riwayat::class)
+            ->assertSee('Kegiatan QR Riwayat List')
+            ->assertSee('QR')
+            ->assertDontSee('Qr');
+
+        $this->assertSame('QR', PresensiKegiatanGenerus::labelVerifikasi('qr'));
+        $this->assertSame('Kartu', PresensiKegiatanGenerus::labelVerifikasi('kartu'));
+        $this->assertSame('Manual', PresensiKegiatanGenerus::labelVerifikasi('manual'));
+        $this->assertSame('-', PresensiKegiatanGenerus::labelVerifikasi(null));
     }
 }

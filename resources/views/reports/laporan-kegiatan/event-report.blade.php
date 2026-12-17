@@ -266,7 +266,7 @@
                         Kelompok {{ $item->ms_generus->ms_kelompok->nama_kelompok ?? '-' }}
                     </td>
                     <td>{{ ucfirst($item->status_hadir) }}</td>
-                    <td>{{ ucfirst($item->verifikasi ?? '-') }}</td>
+                    <td>{{ $item->verifikasi_label }}</td>
                     <td>
                         @if ($item->status_hadir === 'izin' || empty($item->waktu_hadir))
                             Izin

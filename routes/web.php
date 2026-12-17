@@ -98,6 +98,7 @@ Route::middleware(['auth'])->group(function () {
             ->name('scan.kegiatan');
 
         Route::post('/scan/qr', [GenerusPortalController::class, 'scanQr'])
+            ->middleware('throttle:qr-presensi')
             ->name('scan.qr');
 
         Route::get('/akun-tidak-valid', [GenerusPortalController::class, 'akunTidakValid'])

@@ -22,9 +22,28 @@ class PresensiKegiatanGenerus extends Model
         'tempat',
         'alamat',
         'peta',
-        'verifikasi',  //kartu, manual
+        'verifikasi',  //kartu, manual, qr
         'deskripsi',
     ];
+
+    public static function labelVerifikasi(?string $verifikasi): string
+    {
+        if ($verifikasi === null || $verifikasi === '') {
+            return '-';
+        }
+
+        return match (strtolower($verifikasi)) {
+            'qr' => 'QR',
+            'kartu' => 'Kartu',
+            'manual' => 'Manual',
+            default => ucfirst($verifikasi),
+        };
+    }
+
+    public function getVerifikasiLabelAttribute(): string
+    {
+        return self::labelVerifikasi($this->verifikasi);
+    }
 
     public function ms_kegiatan_generus()
     {

@@ -17,7 +17,7 @@
     $peta = $presensi->peta ?: ($lokasiFinal['peta'] ?? null);
     $tanggal = $presensi->tanggal_presensi ?: optional($kegiatan)->tanggal;
     $waktu = $presensi->waktu_hadir ?: optional($kegiatan)->waktu;
-    $verifikasi = $presensi->verifikasi ?? 'manual';
+    $verifikasi = $presensi->verifikasi ? $presensi->verifikasi_label : 'Manual';
     $petaUrl = $peta && filter_var($peta, FILTER_VALIDATE_URL) ? $peta : null;
 @endphp
 
@@ -78,13 +78,7 @@
             <span class="text-muted fs-13">Verifikasi</span>
             <span class="badge bg-light text-body border rounded-pill px-3 py-2">
                 <i class="ri-shield-check-line me-1"></i>
-                @if ($verifikasi === 'kartu')
-                    Kartu
-                @elseif ($verifikasi === 'qr')
-                    QR
-                @else
-                    Manual
-                @endif
+                {{ $verifikasi }}
             </span>
         </div>
     </div>

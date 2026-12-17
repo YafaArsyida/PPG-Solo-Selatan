@@ -152,7 +152,7 @@
                                 ->implode('');
                             $verifikasi = $lastPresensi->verifikasi === 'kartu'
                                 ? 'SmartCard'
-                                : ucfirst($lastPresensi->verifikasi ?? '-');
+                                : $lastPresensi->verifikasi_label;
                         @endphp
 
                         {{-- HEADER --}}
@@ -340,7 +340,7 @@
                     @php
                         $nama = $absen->ms_generus->nama_generus ?? '-';
                         $kelompok = $absen->ms_generus->ms_kelompok->nama_kelompok ?? '-';
-                        $verifikasi = ucfirst($absen->verifikasi ?? 'manual');
+                        $verifikasi = $absen->verifikasi ? $absen->verifikasi_label : 'Manual';
                     @endphp
 
                     <div class="px-4 py-3 border-bottom">

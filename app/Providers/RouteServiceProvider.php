@@ -34,6 +34,12 @@ class RouteServiceProvider extends ServiceProvider
             );
         });
 
+        RateLimiter::for('qr-presensi', function (Request $request) {
+            return Limit::perMinute(30)->by(
+                ($request->user()?->getAuthIdentifier() ?? 'guest').'|'.$request->ip()
+            );
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')
