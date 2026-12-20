@@ -2,18 +2,22 @@
 
 namespace App\Http\Livewire\Operasional\PresensiKegiatan;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use App\Models\Generus;
 use App\Models\Kegiatan;
 use App\Models\KegiatanGenerus;
 use App\Models\Kelompok;
 use App\Models\PresensiKegiatanGenerus;
+use App\Services\KoreksiPresensiService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use AuthorizesDataScope;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -30,9 +34,15 @@ class Index extends Component
 
     public $token;
 
+    public $kegiatanId;
+
+    public $editMode = false;
+
     public $kegiatan;
 
     public $tanggalPresensi;
+
+    public $listTanggalKhusus = [];
 
     public $presensiMap = [];
 
@@ -40,17 +50,35 @@ class Index extends Component
 
     public $listDesa = [];
 
-    public function mount($token)
+    public function mount($token = null, $kegiatanId = null, $editMode = false)
     {
         $this->token = $token;
+        $this->kegiatanId = $kegiatanId;
+        $this->editMode = (bool) $editMode;
 
-        $this->kegiatan = KegiatanGenerus::with([
-            'ms_desa',
-            'ms_kelompok',
-        ])
-            ->where('token', $token)
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        if ($this->editMode) {
+            $this->ensureEditModeAuthorized($this->kegiatanId);
+
+            $this->kegiatan = KegiatanGenerus::with([
+                'ms_desa',
+                'ms_kelompok',
+            ])
+                ->where('ms_kegiatan_generus_id', $this->kegiatanId)
+                ->where('status', 'selesai')
+                ->firstOrFail();
+
+            $this->tanggalPresensi = $this->resolveDefaultTanggalEdit();
+        } else {
+            $this->kegiatan = KegiatanGenerus::with([
+                'ms_desa',
+                'ms_kelompok',
+            ])
+                ->where('token', $token)
+                ->where('status', 'aktif')
+                ->firstOrFail();
+
+            $this->tanggalPresensi = today()->format('Y-m-d');
+        }
 
         $this->jenjangUsia = $this->kegiatan->jenjang;
 
@@ -58,8 +86,47 @@ class Index extends Component
 
         $this->loadKelompok();
 
-        $this->tanggalPresensi = today()->format('Y-m-d');
+        $this->loadPresensiMap();
+    }
 
+    protected function resolveDefaultTanggalEdit(): string
+    {
+        if ($this->kegiatan->tipe_kegiatan === 'sekali' && $this->kegiatan->tanggal) {
+            return Carbon::parse($this->kegiatan->tanggal)->format('Y-m-d');
+        }
+
+        if ($this->kegiatan->tipe_kegiatan === 'khusus') {
+            $this->listTanggalKhusus = collect($this->kegiatan->jadwal_khusus ?? [])
+                ->pluck('tanggal')
+                ->filter()
+                ->map(fn ($tgl) => Carbon::parse($tgl)->format('Y-m-d'))
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
+
+            if (! empty($this->listTanggalKhusus)) {
+                return $this->listTanggalKhusus[0];
+            }
+        }
+
+        return today()->format('Y-m-d');
+    }
+
+    protected function ensureEditModeAuthorized($kegiatanId): void
+    {
+        $user = Auth::user();
+
+        abort_unless(
+            $user && in_array($user->peran, ['SUPERADMIN', 'ADMIN'], true),
+            403
+        );
+
+        $this->ensureKegiatanManageable($kegiatanId);
+    }
+
+    public function updatedTanggalPresensi()
+    {
         $this->loadPresensiMap();
     }
 
@@ -219,18 +286,16 @@ class Index extends Component
 
     protected function loadPresensiMap()
     {
-        $this->presensiMap = PresensiKegiatanGenerus::query()
+        $query = PresensiKegiatanGenerus::query()
+            ->where('ms_kegiatan_generus_id', $this->kegiatan->ms_kegiatan_generus_id);
 
-            ->where(
-                'ms_kegiatan_generus_id', $this->kegiatan->ms_kegiatan_generus_id
-            )
+        if (! ($this->editMode && $this->kegiatan->tipe_kegiatan === 'sekali')) {
+            $query->whereDate('tanggal_presensi', $this->tanggalPresensi);
+        }
 
-            ->whereDate(
-                'tanggal_presensi', $this->tanggalPresensi
-            )
-
+        $this->presensiMap = $query
+            ->orderBy('presensi_kegiatan_generus_id')
             ->pluck('status_hadir', 'ms_generus_id')
-
             ->toArray();
     }
 
@@ -251,6 +316,22 @@ class Index extends Component
 
     public function hadir($generusId)
     {
+        if ($this->editMode) {
+            $this->ensureEditModeAuthorized($this->kegiatan->ms_kegiatan_generus_id);
+            $this->ensureGenerusAccessible($generusId);
+            abort_unless($this->kegiatan->status === 'selesai', 403);
+
+            $tanggal = $this->kegiatan->tipe_kegiatan === 'sekali' ? null : $this->tanggalPresensi;
+            app(KoreksiPresensiService::class)->ubahStatus($this->kegiatan, (int) $generusId, 'hadir', $tanggal);
+
+            $this->presensiMap[$generusId] = 'hadir';
+            $this->dispatchBrowserEvent('alertify-success', [
+                'message' => 'Generus hadir berhasil diperbarui',
+            ]);
+
+            return;
+        }
+
         $lokasi = $this->kegiatan->lokasi_final;
 
         $presensi = PresensiKegiatanGenerus::firstOrCreate(
@@ -290,6 +371,22 @@ class Index extends Component
 
     public function izin($generusId)
     {
+        if ($this->editMode) {
+            $this->ensureEditModeAuthorized($this->kegiatan->ms_kegiatan_generus_id);
+            $this->ensureGenerusAccessible($generusId);
+            abort_unless($this->kegiatan->status === 'selesai', 403);
+
+            $tanggal = $this->kegiatan->tipe_kegiatan === 'sekali' ? null : $this->tanggalPresensi;
+            app(KoreksiPresensiService::class)->ubahStatus($this->kegiatan, (int) $generusId, 'izin', $tanggal);
+
+            $this->presensiMap[$generusId] = 'izin';
+            $this->dispatchBrowserEvent('alertify-success', [
+                'message' => 'Generus izin berhasil diperbarui',
+            ]);
+
+            return;
+        }
+
         $presensi = PresensiKegiatanGenerus::firstOrCreate(
             [
                 'ms_kegiatan_generus_id' => $this->kegiatan->ms_kegiatan_generus_id,
@@ -316,6 +413,22 @@ class Index extends Component
 
     public function batalPresensi($generusId)
     {
+        if ($this->editMode) {
+            $this->ensureEditModeAuthorized($this->kegiatan->ms_kegiatan_generus_id);
+            $this->ensureGenerusAccessible($generusId);
+            abort_unless($this->kegiatan->status === 'selesai', 403);
+
+            $tanggal = $this->kegiatan->tipe_kegiatan === 'sekali' ? null : $this->tanggalPresensi;
+            app(KoreksiPresensiService::class)->ubahStatus($this->kegiatan, (int) $generusId, 'alfa', $tanggal);
+
+            unset($this->presensiMap[$generusId]);
+            $this->dispatchBrowserEvent('alertify-success', [
+                'message' => 'Presensi berhasil dibatalkan',
+            ]);
+
+            return;
+        }
+
         PresensiKegiatanGenerus::where(
             'ms_kegiatan_generus_id',
             $this->kegiatan->ms_kegiatan_generus_id

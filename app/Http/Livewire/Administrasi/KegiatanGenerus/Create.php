@@ -182,7 +182,10 @@ class Create extends Component
 
     public function updatedScope($value)
     {
-        // reset kelompok kalau ganti scope
+        if ($value !== '') {
+            $this->ensureKegiatanScopeAllowed($value);
+        }
+
         if ($value !== 'kelompok') {
             $this->ms_kelompok_id = null;
         }
@@ -292,7 +295,13 @@ class Create extends Component
         $validated = $this->validate();
 
         $this->ensureKegiatanScopeAllowed($validated['scope']);
-        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        if ($validated['scope'] === 'desa') {
+            $this->ensureCanEditDesa($this->ms_desa_id);
+        } else {
+            $this->ensureDesaAccessible($this->ms_desa_id);
+        }
+
         $this->ensureKelompokAccessible($this->ms_kelompok_id);
 
         // Jika scope kelompok wajib pilih kelompok
@@ -402,7 +411,8 @@ class Create extends Component
         }
 
         return view('livewire.administrasi.kegiatan-generus.create',[
-            'listKelompok' => $kelompokQuery->get()
+            'listKelompok' => $kelompokQuery->get(),
+            'allowedScopes' => auth()->user()?->allowedKegiatanScopes() ?? [],
         ]);
     }
 }

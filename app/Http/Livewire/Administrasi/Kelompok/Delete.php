@@ -21,7 +21,7 @@ class Delete extends Component
      */
     public function KelompokDelete($kelompokId)
     {
-        $this->ensureKelompokAccessible($kelompokId);
+        $this->ensureCanDeleteKelompok($kelompokId);
 
         $this->kelompokId = $kelompokId;
     }
@@ -33,7 +33,7 @@ class Delete extends Component
     {
         if (!$this->kelompokId) return;
 
-        $this->ensureKelompokAccessible($this->kelompokId);
+        $this->ensureCanDeleteKelompok($this->kelompokId);
 
         // Cek relasi: misal jika ada anggota, generus, dll (opsional)
         $kelompok = Kelompok::find($this->kelompokId);

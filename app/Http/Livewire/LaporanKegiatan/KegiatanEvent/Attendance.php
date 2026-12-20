@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\LaporanKegiatan\KegiatanEvent;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\KegiatanGenerus;
 use App\Models\Kelompok;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 
 class Attendance extends Component
 {
+    use AuthorizesDataScope;
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
@@ -40,51 +42,29 @@ class Attendance extends Component
 
     public function setKegiatan($kegiatanId, $desaId, $scope)
     {
+        $this->ensureKegiatanAccessible($kegiatanId);
+        $this->ensureDesaAccessible($desaId);
+
         $this->ms_kegiatan_generus_id = $kegiatanId;
         $this->ms_desa_id = $desaId;
         $this->scope = $scope;
         $this->ms_kelompok_id = null;
         $this->status = '';
 
-        // LIST KELOMPOK BERDASARKAN SCOPE
-        if ($scope === 'daerah') {
+        $kelompokQuery = $this->accessibleKelompokQuery();
 
-            // Scope daerah → semua kelompok
-            $this->listKelompok = Kelompok::orderBy('nama_kelompok')
-                ->get();
-
-        } elseif ($scope === 'desa') {
-
-            // Scope desa → semua kelompok dalam desa
-            $this->listKelompok = Kelompok::where(
-                    'ms_desa_id',
-                    $desaId
-                )
-                ->orderBy('nama_kelompok')
-                ->get();
-
+        if ($scope === 'desa') {
+            $kelompokQuery->where('ms_desa_id', $desaId);
         } elseif ($scope === 'kelompok') {
-
-            // Scope kelompok → hanya kelompok target kegiatan
             $kegiatan = KegiatanGenerus::find($kegiatanId);
-
-            $this->listKelompok = Kelompok::where(
-                    'ms_kelompok_id',
-                    $kegiatan->ms_kelompok_id
-                )
-                ->orderBy('nama_kelompok')
-                ->get();
-
-        } else {
-
-            // Fallback → kelompok dalam desa
-            $this->listKelompok = Kelompok::where(
-                    'ms_desa_id',
-                    $desaId
-                )
-                ->orderBy('nama_kelompok')
-                ->get();
+            $kelompokQuery->where('ms_kelompok_id', $kegiatan?->ms_kelompok_id ?? 0);
+        } elseif ($scope !== 'daerah') {
+            $kelompokQuery->where('ms_desa_id', $desaId);
         }
+
+        $this->listKelompok = $kelompokQuery
+            ->orderBy('nama_kelompok')
+            ->get();
 
         $this->resetPage();
     }
@@ -164,10 +144,13 @@ class Attendance extends Component
 
     private function attendanceFilters(): array
     {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
         return [
             'search' => $this->search,
             'gender' => $this->gender,
             'ms_kelompok_id' => $this->ms_kelompok_id,
+            'allowed_kelompok_ids' => $this->accessibleKelompokIds(),
         ];
     }
 

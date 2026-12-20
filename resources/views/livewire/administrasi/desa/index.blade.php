@@ -11,7 +11,7 @@
                     </i>
                 </div>
             </div>
-            {{-- ACTION --}}
+            @if(auth()->user()->canCreateDesa())
             <div class="col-xxl-4 col-lg-4">
                 <div class="d-flex justify-content-lg-end gap-2 flex-wrap">
                     <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
@@ -21,6 +21,7 @@
                     </button>
                 </div>
             </div>
+            @endif
         </div>
     </div>
 
@@ -69,20 +70,22 @@
                                 <i class="ri-eye-line me-1"></i>
                                 Detail
                             </a>
-                            {{-- EDIT --}}
+                            @if(auth()->user()->canEditDesa($kat->ms_desa_id))
                             <a href="#ModalEditDesa" data-bs-toggle="modal"
                                 class="btn btn-primary btn-sm rounded-pill px-3 text-white" title="Edit data desa"
                                 wire:click.prevent="$emit('loadDataDesa', {{ $kat->ms_desa_id }})">
                                 <i class="ri-pencil-line me-1"></i>
                                 Edit
                             </a>
-                            {{-- DELETE --}}
+                            @endif
+                            @if(auth()->user()->canDeleteDesa())
                             <a href="#ModalDeleteDesa" data-bs-toggle="modal"
                                 class="btn btn-soft-danger btn-sm rounded-pill px-3" title="Hapus data desa"
                                 wire:click.prevent="$emit('DesaDelete', {{ $kat->ms_desa_id }})">
                                 <i class="ri-delete-bin-5-line me-1"></i>
                                 Hapus
                             </a>
+                            @endif
                         </div>
                     </div>
                 </div>

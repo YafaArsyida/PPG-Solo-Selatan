@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\LaporanKehadiran;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Generus;
 use App\Models\KegiatanGenerus;
 use App\Models\Kelompok;
@@ -12,6 +13,8 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {  
+    use AuthorizesDataScope;
+
     public $ms_desa_id = null;
 
     public $search = '';
@@ -113,9 +116,16 @@ class Index extends Component
 
     public function setParameterDesa($desaId)
     {
+        $this->ensureDesaAccessible($desaId);
+
         $this->ms_desa_id = $desaId;
         $this->ms_kelompok_id = null;
         $this->loadKelompok();
+    }
+
+    public function updatedMsKelompokId()
+    {
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
     }
 
     public function loadKelompok()
@@ -126,7 +136,9 @@ class Index extends Component
             return;
         }
 
-        $this->listKelompok = Kelompok::query()
+        $this->ensureDesaAccessible($this->ms_desa_id);
+
+        $this->listKelompok = $this->accessibleKelompokQuery()
             ->where('ms_desa_id', $this->ms_desa_id)
             ->orderBy('nama_kelompok')
             ->get();
@@ -161,16 +173,23 @@ class Index extends Component
 
     protected function getGenerusQuery()
     {
+        if (!$this->ms_desa_id) {
+            return Generus::query()->whereRaw('1 = 0');
+        }
+
+        $this->ensureDesaAccessible($this->ms_desa_id);
+        $this->ensureKelompokAccessible($this->ms_kelompok_id);
+
+        $allowedKelompokIds = $this->accessibleKelompokIds($this->ms_desa_id);
+
+        if (empty($allowedKelompokIds)) {
+            return Generus::query()->whereRaw('1 = 0');
+        }
+
         return Generus::query()
             ->with('ms_kelompok')
             ->sambung()
-
-            ->whereHas('ms_kelompok', function ($q) {
-                $q->where(
-                    'ms_desa_id',
-                    $this->ms_desa_id
-                );
-            })
+            ->whereIn('ms_kelompok_id', $allowedKelompokIds)
 
             ->when($this->ms_kelompok_id,
                 fn ($q) =>
@@ -218,18 +237,11 @@ class Index extends Component
             return $query->whereRaw('1 = 0');
         }
 
+        $this->ensureDesaAccessible($this->ms_desa_id);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Visibility Rule
-        |--------------------------------------------------------------------------
-        |
-        | Daerah  → seluruh desa di daerah
-        | Desa    → desa aktif
-        | Kelompok → kelompok dalam desa aktif
-        |
-        */
-        $query->where(function ($q) {
+        $allowedKelompokIds = $this->accessibleKelompokIds($this->ms_desa_id);
+
+        $query->where(function ($q) use ($allowedKelompokIds) {
             if ($this->scope === 'daerah') {
 
                 $q->where('scope', 'daerah');
@@ -244,24 +256,17 @@ class Index extends Component
 
             } elseif ($this->scope === 'kelompok') {
 
-                $q->where('scope', 'kelompok')
-                    ->whereIn(
-                        'ms_kelompok_id',
-                        function ($sub) {
-                            $sub->select('ms_kelompok_id')
-                                ->from('ms_kelompok')
-                                ->where(
-                                    'ms_desa_id',
-                                    $this->ms_desa_id
-                                );
-                        }
-                    );
+                $q->where('scope', 'kelompok');
+                if (!empty($allowedKelompokIds)) {
+                    $q->whereIn('ms_kelompok_id', $allowedKelompokIds);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
 
             } else {
 
                 $q->where('scope', 'daerah');
 
-                // Desa aktif
                 $q->orWhere(function ($qq) {
                     $qq->where('scope', 'desa')
                         ->where(
@@ -269,28 +274,30 @@ class Index extends Component
                         );
                 });
 
-                // Kelompok dalam desa aktif
-                $q->orWhere(function ($qq) {
-                    $qq->where('scope', 'kelompok')
-                        ->whereIn(
-                            'ms_kelompok_id',
-                            function ($sub) {
-                                $sub->select('ms_kelompok_id')
-                                    ->from('ms_kelompok')
-                                    ->where(
-                                        'ms_desa_id',
-                                        $this->ms_desa_id
-                                    );
-                            }
-                        );
+                $q->orWhere(function ($qq) use ($allowedKelompokIds) {
+                    $qq->where('scope', 'kelompok');
+                    if (!empty($allowedKelompokIds)) {
+                        $qq->whereIn('ms_kelompok_id', $allowedKelompokIds);
+                    } else {
+                        $qq->whereRaw('1 = 0');
+                    }
                 });
             }
         });
 
         if ($this->scope === 'kelompok' && !empty($this->selectedKelompok)) 
         {
+            $filteredKelompokIds = array_values(array_intersect(
+                array_map('intval', $this->selectedKelompok),
+                $allowedKelompokIds
+            ));
+
+            if (empty($filteredKelompokIds)) {
+                return $query->whereRaw('1 = 0');
+            }
+
             $query->whereIn(
-                'ms_kelompok_id', $this->selectedKelompok
+                'ms_kelompok_id', $filteredKelompokIds
             );
         }
 

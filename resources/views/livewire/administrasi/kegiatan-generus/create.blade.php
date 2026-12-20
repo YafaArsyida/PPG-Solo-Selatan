@@ -56,9 +56,15 @@
                             <label class="form-label">Tingkat Kegiatan <span class="text-danger">*</span></label>
                             <select class="form-select @error('scope') is-invalid @enderror" wire:model="scope">
                                 <option value="">Pilih Tingkat</option>
-                                <option value="daerah">Daerah</option>
-                                <option value="desa">Desa</option>
-                                <option value="kelompok">Kelompok</option>
+                                @if(in_array('daerah', $allowedScopes, true))
+                                    <option value="daerah">Daerah</option>
+                                @endif
+                                @if(in_array('desa', $allowedScopes, true))
+                                    <option value="desa">Desa</option>
+                                @endif
+                                @if(in_array('kelompok', $allowedScopes, true))
+                                    <option value="kelompok">Kelompok</option>
+                                @endif
                             </select>
                             @error('scope') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>

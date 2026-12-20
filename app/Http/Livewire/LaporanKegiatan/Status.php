@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\LaporanKegiatan;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\KegiatanGenerus;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Status extends Component
 {
+    use AuthorizesDataScope;
+
     public $kegiatanId = null;
     public $status = null;
     public $namaKegiatan = null;
@@ -18,6 +21,8 @@ class Status extends Component
 
     public function KegiatanStatus($kegiatanId)
     {
+        $this->ensureKegiatanManageable($kegiatanId);
+
         $kegiatan = KegiatanGenerus::find($kegiatanId);
 
         if (!$kegiatan) {
@@ -34,6 +39,8 @@ class Status extends Component
         if (!$this->kegiatanId) {
             return;
         }
+
+        $this->ensureKegiatanManageable($this->kegiatanId);
 
         DB::beginTransaction();
 

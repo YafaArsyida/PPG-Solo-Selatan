@@ -97,10 +97,118 @@ class User extends Authenticatable
     }
     public function isAdminDaerah(): bool
     {
-        return $this->aksesDaerah()->exists();
+        return $this->ms_akses_pengguna->contains('scope_type', 'daerah');
     }
-    
-    // Di model User
+
+    public function hasDaerahAccess(): bool
+    {
+        return $this->isSuperAdmin() || $this->isAdminDaerah();
+    }
+
+    public function hasDesaAccess(): bool
+    {
+        return $this->hasDaerahAccess()
+            || $this->ms_akses_pengguna->contains('scope_type', 'desa');
+    }
+
+    public function isKelompokOnly(): bool
+    {
+        return ! $this->hasDesaAccess()
+            && $this->ms_akses_pengguna->contains('scope_type', 'kelompok');
+    }
+
+    public function canCreateDesa(): bool
+    {
+        return $this->hasDaerahAccess();
+    }
+
+    public function canDeleteDesa(): bool
+    {
+        return $this->hasDaerahAccess();
+    }
+
+    public function canEditDesa($desaId): bool
+    {
+        if (! $desaId) {
+            return false;
+        }
+
+        if ($this->hasDaerahAccess()) {
+            return true;
+        }
+
+        return $this->ms_akses_pengguna->contains(
+            fn ($akses) => $akses->scope_type === 'desa' && (int) $akses->scope_id === (int) $desaId
+        );
+    }
+
+    public function canCreateKelompok($desaId = null): bool
+    {
+        if ($this->hasDaerahAccess()) {
+            return true;
+        }
+
+        if ($desaId !== null && $desaId !== '') {
+            return $this->canEditDesa($desaId);
+        }
+
+        return $this->hasDesaAccess();
+    }
+
+    public function canEditKelompok($kelompok): bool
+    {
+        return $this->canManageKelompok($kelompok);
+    }
+
+    public function canDeleteKelompok($kelompok): bool
+    {
+        if ($this->hasDaerahAccess()) {
+            return true;
+        }
+
+        $model = $kelompok instanceof Kelompok ? $kelompok : Kelompok::find($kelompok);
+
+        if (! $model) {
+            return false;
+        }
+
+        return $this->canEditDesa($model->ms_desa_id);
+    }
+
+    public function canManageKegiatan(KegiatanGenerus $kegiatan): bool
+    {
+        if ($this->hasDaerahAccess()) {
+            return true;
+        }
+
+        if ($kegiatan->scope === 'desa') {
+            return $this->canEditDesa($kegiatan->ms_desa_id);
+        }
+
+        if ($kegiatan->scope === 'kelompok') {
+            return $this->canEditKelompok($kegiatan->ms_kelompok_id);
+        }
+
+        return false;
+    }
+
+    public function allowedKegiatanScopes(): array
+    {
+        if ($this->hasDaerahAccess()) {
+            return ['daerah', 'desa', 'kelompok'];
+        }
+
+        if ($this->hasDesaAccess()) {
+            return ['desa', 'kelompok'];
+        }
+
+        if ($this->isKelompokOnly()) {
+            return ['kelompok'];
+        }
+
+        return [];
+    }
+
     public function ms_akses_pengguna()
     {
         return $this->hasMany(AksesPengguna::class, 'ms_pengguna_id', 'ms_pengguna_id');
@@ -121,36 +229,26 @@ class User extends Authenticatable
         return $this->ms_akses_pengguna()->where('scope_type', 'daerah');
     }
 
-    public function canManageKelompok($kelompokId): bool
+    public function canManageKelompok($kelompok): bool
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->hasDaerahAccess()) {
             return true;
         }
 
-        if ($this->isAdminDaerah()) {
-            return true;
-        }
+        $model = $kelompok instanceof Kelompok ? $kelompok : Kelompok::find($kelompok);
 
-        $kelompok = Kelompok::find($kelompokId);
-
-        if (!$kelompok) {
+        if (! $model) {
             return false;
         }
 
-        // akses langsung kelompok
-        if (
-            $this->ms_akses_pengguna()
-            ->where('scope_type', 'kelompok')
-            ->where('scope_id', $kelompokId)
-            ->exists()
-        ) {
+        $kelompokId = (int) $model->ms_kelompok_id;
+
+        if ($this->ms_akses_pengguna->contains(
+            fn ($akses) => $akses->scope_type === 'kelompok' && (int) $akses->scope_id === $kelompokId
+        )) {
             return true;
         }
 
-        // akses desa
-        return $this->ms_akses_pengguna()
-            ->where('scope_type', 'desa')
-            ->where('scope_id', $kelompok->ms_desa_id)
-            ->exists();
+        return $this->canEditDesa($model->ms_desa_id);
     }
 }

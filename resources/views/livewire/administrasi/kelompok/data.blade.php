@@ -39,7 +39,7 @@
                                     Detail
                                 </a>
                             </li>
-                            @if(auth()->user()->canManageKelompok($item->ms_kelompok_id))
+                            @if(auth()->user()->canEditKelompok($item))
                             <li>
                                 <a class="dropdown-item" href="#ModalEditKelompok" data-bs-toggle="modal"
                                     wire:click.prevent="$emit('KelompokEdit', {{ $item->ms_kelompok_id }})">
@@ -48,6 +48,7 @@
                                 </a>
                             </li>
                             @endif
+                            @if(auth()->user()->canDeleteKelompok($item))
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
@@ -59,6 +60,7 @@
                                     Hapus
                                 </a>
                             </li>
+                            @endif
                         </ul>
                     </div>
                 </div>

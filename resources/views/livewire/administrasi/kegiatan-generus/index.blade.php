@@ -280,14 +280,13 @@
                                     Detail
                                 </a>
 
-                                {{-- EDIT --}}
+                                @if(auth()->user()->canManageKegiatan($item))
                                 <a href="#ModalEditKegiatan" data-bs-toggle="modal" class="btn btn-primary btn-sm rounded-pill px-3"
                                     wire:click.prevent="$emit('KegiatanEdit', {{ $item->ms_kegiatan_generus_id }})" title="Edit Kegiatan">
                                     <i class="ri-pencil-line me-1"></i>
                                     Edit
                                 </a>
 
-                                {{-- DELETE --}}
                                 <a href="#ModalDeleteKegiatan" data-bs-toggle="modal"
                                     class="btn btn-soft-danger btn-sm rounded-pill px-3 {{ $item->status === 'selesai' ? 'disabled opacity-50' : '' }}"
                                     wire:click.prevent="$emit('KegiatanDelete', {{ $item->ms_kegiatan_generus_id }})"
@@ -295,6 +294,7 @@
                                     <i class="ri-delete-bin-5-line me-1"></i>
                                     Hapus
                                 </a>
+                                @endif
                             </div>
                         </td>
                     </tr>

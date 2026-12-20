@@ -425,6 +425,15 @@
                                                         disabled title="Kegiatan telah selesai">
                                                         <i class="ri-lock-line"></i>
                                                     </button>
+
+                                                    @if (auth()->user()?->canManageKegiatan($kegiatan))
+                                                        <a href="{{ route('operasional.presensi-kegiatan.edit', $kegiatan->ms_kegiatan_generus_id) }}"
+                                                            target="_blank"
+                                                            class="btn btn-sm btn-soft-primary rounded-pill px-3">
+                                                            <i class="ri-pencil-line me-1"></i>
+                                                            Edit Presensi
+                                                        </a>
+                                                    @endif
                                                 </div>
                                             @else
                                                 <div class="d-flex align-items-center gap-2 flex-wrap">

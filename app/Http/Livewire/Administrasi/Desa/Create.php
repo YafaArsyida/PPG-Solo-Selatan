@@ -2,12 +2,15 @@
 
 namespace App\Http\Livewire\Administrasi\Desa;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\Desa;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Create extends Component
 {
+    use AuthorizesDataScope;
+
     public $nama_desa, $nama_masjid, $alamat, $deskripsi, $peta;
 
     protected $listeners = [
@@ -16,6 +19,8 @@ class Create extends Component
 
     public function DesaCreate()
     {
+        $this->ensureCanCreateDesa();
+
         $this->resetInput();
         $this->emitSelf('render');
     }
@@ -44,6 +49,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->ensureCanCreateDesa();
+
         $validatedData = $this->validate();
         DB::beginTransaction();
 

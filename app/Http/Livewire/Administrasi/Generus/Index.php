@@ -99,10 +99,14 @@ class Index extends Component
 
         $this->ensureDesaAccessible($this->selectedDesa);
 
+        $accessibleKelompokIds = $this->accessibleKelompokIds($this->selectedDesa);
+
+        if (empty($accessibleKelompokIds)) {
+            return Generus::query()->whereRaw('1 = 0');
+        }
+
         $query = Generus::with('ms_kelompok.ms_desa')
-            ->whereHas('ms_kelompok', function ($q) {
-                $q->where('ms_desa_id', $this->selectedDesa);
-            });
+            ->whereIn('ms_kelompok_id', $accessibleKelompokIds);
 
 
         // Search
@@ -141,6 +145,7 @@ class Index extends Component
         // Filter tab kelompok
         if (str_contains($this->activeTab, 'kelompok-')) {
             $kelompokId = str_replace('kelompok-', '', $this->activeTab);
+            $this->ensureKelompokAccessible($kelompokId);
 
             $query->where('ms_kelompok_id', $kelompokId);
         }

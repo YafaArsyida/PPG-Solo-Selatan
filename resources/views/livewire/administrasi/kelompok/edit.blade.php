@@ -47,7 +47,7 @@
                                 <label class="form-label fw-semibold">
                                     Desa <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select" wire:model.defer="ms_desa_id">
+                                <select class="form-select" wire:model.defer="ms_desa_id" @disabled(auth()->user()->isKelompokOnly())>
                                     <option value="">Pilih Desa</option>
                                     @foreach($listDesa as $desa)
                                         <option value="{{ $desa->ms_desa_id }}">{{ $desa->nama_desa }}</option>

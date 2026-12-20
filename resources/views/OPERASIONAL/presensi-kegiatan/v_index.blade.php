@@ -109,7 +109,9 @@
         <main class="flex-grow-1 bg-white">
             <div class="container-fluid px-3 px-xl-5 py-4">
                 @livewire('operasional.presensi-kegiatan.index', [
-                    'token' => $token
+                    'token' => $token ?? null,
+                    'kegiatanId' => $kegiatanId ?? null,
+                    'editMode' => $editMode ?? false,
                 ])
             </div>
         </main>

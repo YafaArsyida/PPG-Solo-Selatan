@@ -2,12 +2,14 @@
 
 namespace App\Http\Livewire\Infaq;
 
+use App\Http\Livewire\Concerns\AuthorizesDataScope;
 use App\Models\TRInfaq;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Edit extends Component
 {
+    use AuthorizesDataScope;
     public $tr_infaq_id;
 
     public $ms_kegiatan_generus_id;
@@ -24,6 +26,8 @@ class Edit extends Component
 
     public function InfaqEdit($ms_kegiatan_generus_id)
     {
+        $this->ensureKegiatanManageable($ms_kegiatan_generus_id);
+
         $infaq = TRInfaq::where('ms_kegiatan_generus_id', $ms_kegiatan_generus_id)->first();
 
         if (!$infaq) {
@@ -77,6 +81,8 @@ class Edit extends Component
             $infaq = TrInfaq::findOrFail(
                 $this->tr_infaq_id
             );
+
+            $this->ensureKegiatanManageable($infaq->ms_kegiatan_generus_id);
 
             $infaq->update([
 
